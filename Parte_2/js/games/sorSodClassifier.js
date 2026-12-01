@@ -1,8 +1,3 @@
-/* ==========================================================================
-   MINI-JOGO 3 (AULA 8) — SOR vs. SOD Classifier
-   Jogo de cartas rápido com timer, combo e atalhos 1/2/3: SOR, SOD ou Middleware/DFS
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 window.KernelOps.Games = window.KernelOps.Games || {};
 

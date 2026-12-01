@@ -1,7 +1,3 @@
-/* ==========================================================================
-   KERNEL OPS — Dados das Aulas da Parte 2 (Aulas 6 a 9) e Patentes
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 
 window.KernelOps.LESSONS = [

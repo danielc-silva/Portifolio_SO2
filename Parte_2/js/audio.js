@@ -1,7 +1,3 @@
-/* ==========================================================================
-   KERNEL OPS — Sintetizador Web Audio API (zero arquivos externos)
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 
 window.KernelOps.Audio = (function () {

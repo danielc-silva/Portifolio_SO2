@@ -1,8 +1,3 @@
-/* ==========================================================================
-   MINI-JOGO 2 (AULA 7) — Socket Rush
-   Montador de Pipeline de Syscalls TCP (Servidor & Cliente) + Roteador TCP/UDP & RPC
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 window.KernelOps.Games = window.KernelOps.Games || {};
 

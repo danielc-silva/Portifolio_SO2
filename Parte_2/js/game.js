@@ -1,7 +1,3 @@
-/* ==========================================================================
-   KERNEL OPS — Motor Principal, HUD, Persistência de XP e Navegação
-   ========================================================================== */
-
 (function () {
   const STORAGE_KEY = 'kernel_ops_so2_p2_v1';
   const LESSONS = window.KernelOps.LESSONS;
@@ -67,7 +63,6 @@
   let sessionStreak = 0;
   let pendingNext = null;
 
-  // DOM References
   const viewHub = document.getElementById('view-hub');
   const viewGame = document.getElementById('view-game');
   const btnHomeLogo = document.getElementById('btn-home-logo');
@@ -392,7 +387,7 @@
         } else {
           Audio.error();
           sessionStreak = 0;
-          // Award tiny study XP for reviewing the explanation
+
           gainedXp = 15;
           sessionXpEarned += gainedXp;
           state.xp += gainedXp;
@@ -466,7 +461,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Event Wiring
   btnHomeLogo.addEventListener('click', function () {
     Audio.click();
     showHub();
@@ -484,7 +478,6 @@
     if (typeof fn === 'function') fn();
   });
 
-  // Press Enter to advance when feedback banner is visible
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !feedbackBox.classList.contains('hidden') && typeof pendingNext === 'function') {
       if (document.activeElement !== btnFeedbackNext) {
@@ -543,7 +536,6 @@
     renderMissionsGrid();
   });
 
-  // Initial Boot
   updateSfxIcon();
   renderQuickPdfs();
   renderMissionsGrid();

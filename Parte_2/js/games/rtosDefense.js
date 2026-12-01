@@ -1,8 +1,3 @@
-/* ==========================================================================
-   MINI-JOGO 4 (AULA 9) — RTOS Deadline Defense
-   Controle de Admissão Soma(Ci/Pi)<=1, Escalonamento RMS & EDF, Inversão de Prioridades
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 window.KernelOps.Games = window.KernelOps.Games || {};
 
@@ -262,7 +257,6 @@ window.KernelOps.Games.aula9 = (function () {
             const choseAdmit = btn.getAttribute('data-act') === 'admit';
             const isOk = choseAdmit === r.shouldAdmit;
 
-            // Animate full utilization bar reveal
             const incPct = Math.min(100 - activeSum * 100, incU * 100);
             const overflow = totalU > 1.0001;
             const seg = document.createElement('div');
@@ -429,7 +423,6 @@ window.KernelOps.Games.aula9 = (function () {
             });
             const isOk = !!(chosenOpt && chosenOpt.correct);
 
-            // Visual animation showing Priority Inheritance resolving the inversion
             const lowNode = container.querySelector('#pi-low');
             if (lowNode) {
               lowNode.classList.add('inherited');

@@ -1,8 +1,3 @@
-/* ==========================================================================
-   MINI-JOGO 1 (AULA 6) — Thread Guardian
-   Simulador visual de Mutex / Race Condition / Deadlock + Mapeamento N:1, 1:1, M:N
-   ========================================================================== */
-
 window.KernelOps = window.KernelOps || {};
 window.KernelOps.Games = window.KernelOps.Games || {};
 
@@ -414,7 +409,7 @@ window.KernelOps.Games.aula6 = (function () {
               onNext: nextRound
             });
           } else if (outcome === 'race') {
-            sim.saldo = expectedFinal - r.deposit; // Lost update visual!
+            sim.saldo = expectedFinal - r.deposit;
             saldoEl.classList.add('corrupted');
             sim.threads.forEach(function (t) {
               if (t.state === 'CRITICAL') t.state = 'CRASH';
@@ -449,7 +444,7 @@ window.KernelOps.Games.aula6 = (function () {
           if (!sim.mutexLocked) {
             sim.mutexLocked = true;
             api.audio.lock();
-            // If exactly one thread is already inside CS without owner, assign ownership to it
+
             const inside = sim.threads.filter(function (t) {
               return t.state === 'CRITICAL';
             });
@@ -457,7 +452,7 @@ window.KernelOps.Games.aula6 = (function () {
               sim.mutexOwner = inside[0].id;
             }
           } else {
-            // Unlocking!
+
             api.audio.unlock();
             const owner = sim.threads.find(function (t) {
               return t.id === sim.mutexOwner;
@@ -472,7 +467,6 @@ window.KernelOps.Games.aula6 = (function () {
               owner.x = CS_END + 2;
             }
 
-            // Wake up first blocked thread into CS; any other queued threads step back to approach fairly
             const blockedList = sim.threads.filter(function (t) {
               return t.state === 'BLOCKED';
             });
@@ -537,7 +531,7 @@ window.KernelOps.Games.aula6 = (function () {
                   }
                 }
               } else if (t.state === 'BLOCKED') {
-                // Waits until mutex is unlocked (handled in toggleMutex) or free
+
                 if (!sim.mutexLocked) {
                   t.state = 'CRITICAL';
                   t.x = CS_START + 0.5;
@@ -562,7 +556,6 @@ window.KernelOps.Games.aula6 = (function () {
               }
             });
 
-            // Check Race Condition: 2+ threads simultaneously inside CRITICAL
             const inCS = sim.threads.filter(function (t) {
               return t.state === 'CRITICAL';
             });
@@ -571,7 +564,6 @@ window.KernelOps.Games.aula6 = (function () {
               return;
             }
 
-            // Helpful dynamic cue
             const approaching = sim.threads.some(function (t) {
               return t.state === 'RUNNING' && t.x > 36 && t.x < CS_START;
             });
@@ -598,7 +590,6 @@ window.KernelOps.Games.aula6 = (function () {
 
             syncVisuals();
 
-            // Check Win: all threads DONE and saldo matches
             const allDone = sim.threads.every(function (t) {
               return t.state === 'DONE' && t.x >= FINISH_X - 1;
             });

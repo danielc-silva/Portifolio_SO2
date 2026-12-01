@@ -15,7 +15,6 @@
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
 
-  <!-- TOP HUD -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -63,9 +62,8 @@
     </div>
   </header>
 
-  <!-- MAIN APP CONTAINER -->
   <main class="app-shell">
-    <!-- HUB VIEW -->
+
     <section id="view-hub" class="view active" aria-label="Menu Principal">
       <div class="hero-card">
         <div class="hero-terminal-bar">
@@ -102,14 +100,12 @@
           </div>
         </div>
 
-        <!-- Quick PDFs Bar -->
         <div class="quick-pdfs">
           <span class="quick-pdfs-label">📚 Material de Apoio (PDFs):</span>
           <div id="quick-pdfs-list" class="quick-pdfs-links"></div>
         </div>
       </div>
 
-      <!-- 4 Mini-Game Cards Grid -->
       <div class="section-heading">
         <h2>Selecione uma Missão</h2>
         <p>Cada mini-jogo corresponde a uma aula da <code>Parte_2/</code> e salva seu progresso localmente.</p>
@@ -127,7 +123,6 @@
       </footer>
     </section>
 
-    <!-- GAME STAGE VIEW -->
     <section id="view-game" class="view" aria-label="Área do Mini-Jogo">
       <div class="game-top-bar">
         <div class="game-title-meta">
@@ -158,10 +153,8 @@
         <div id="game-progress-fill" class="progress-fill" style="width: 0%"></div>
       </div>
 
-      <!-- Dynamic Mini-Game Mount Point -->
       <div id="game-stage" class="game-stage"></div>
 
-      <!-- Persistent Concept Feedback Banner -->
       <div id="feedback-box" class="feedback-box hidden" role="status" aria-live="polite">
         <div class="feedback-header">
           <div class="feedback-badge-wrap">
@@ -180,7 +173,6 @@
     </section>
   </main>
 
-  <!-- PDF & QUICK STUDY DRAWER MODAL -->
   <div id="pdf-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -194,7 +186,6 @@
     </div>
   </div>
 
-  <!-- MISSION COMPLETE MODAL -->
   <div id="summary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
     <div class="modal-card summary-card">
       <div class="summary-glow" aria-hidden="true"></div>
@@ -226,7 +217,6 @@
     </div>
   </div>
 
-  <!-- Scripts (pure vanilla JS, no bundler required, works on GitHub Pages & local file://) -->
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/games/threadGuardian.js"></script>

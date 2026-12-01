@@ -1,8 +1,3 @@
-/* ==========================================================================
-   KERNEL OPS — Arcade de SO2 (Parte 2)
-   Theme: Modern Dark Tech / Terminal Arcade (100% Pure CSS, Responsive)
-   ========================================================================== */
-
 :root {
   --bg-0: #060911;
   --bg-1: #0c1220;
@@ -67,7 +62,6 @@ code, kbd, .mono {
   display: none !important;
 }
 
-/* ---------- Ambient Tech Background ---------- */
 .bg-grid {
   position: fixed;
   inset: 0;
@@ -105,7 +99,6 @@ code, kbd, .mono {
   background: var(--violet);
 }
 
-/* ---------- Top HUD ---------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -255,7 +248,6 @@ code, kbd, .mono {
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -379,7 +371,6 @@ code, kbd, .mono {
   color: var(--rose-bright);
 }
 
-/* ---------- Main Layout ---------- */
 .app-shell {
   max-width: 1180px;
   margin: 0 auto;
@@ -400,7 +391,6 @@ code, kbd, .mono {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Hero Card (Hub) ---------- */
 .hero-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -555,7 +545,6 @@ code, kbd, .mono {
   transform: translateY(-1px);
 }
 
-/* ---------- Missions Grid ---------- */
 .section-heading {
   display: flex;
   align-items: baseline;
@@ -761,7 +750,6 @@ code, kbd, .mono {
   margin: 0 0.45rem;
 }
 
-/* ---------- Game Stage Shell ---------- */
 .game-top-bar {
   display: flex;
   justify-content: space-between;
@@ -828,7 +816,6 @@ code, kbd, .mono {
   min-height: 410px;
 }
 
-/* ---------- Feedback Banner ---------- */
 .feedback-box {
   margin-top: 1.15rem;
   border-radius: var(--radius-md);
@@ -922,7 +909,6 @@ code, kbd, .mono {
   margin-top: 0.95rem;
 }
 
-/* ---------- Shared Mini-Game Components ---------- */
 .stage-intro-bar {
   display: flex;
   justify-content: space-between;
@@ -1012,9 +998,6 @@ code, kbd, .mono {
   background: rgba(244, 63, 94, 0.16);
 }
 
-/* ==========================================================================
-   MINI-GAME 1: THREAD GUARDIAN (Aula 6)
-   ========================================================================== */
 .tg-arena {
   display: grid;
   grid-template-columns: 1.35fr 0.85fr;
@@ -1292,9 +1275,6 @@ code, kbd, .mono {
 .code-snippet .cm { color: var(--text-3); }
 .code-snippet .num { color: var(--amber-bright); }
 
-/* ==========================================================================
-   MINI-GAME 2: SOCKET RUSH (Aula 7)
-   ========================================================================== */
 .sr-pipeline {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -1451,9 +1431,6 @@ code, kbd, .mono {
   color: var(--text-2);
 }
 
-/* ==========================================================================
-   MINI-GAME 3: SOR vs. SOD CLASSIFIER (Aula 8)
-   ========================================================================== */
 .cls-timer-row {
   display: flex;
   align-items: center;
@@ -1610,9 +1587,6 @@ code, kbd, .mono {
   color: var(--text-2);
 }
 
-/* ==========================================================================
-   MINI-GAME 4: RTOS DEADLINE DEFENSE (Aula 9)
-   ========================================================================== */
 .rtos-util-card {
   background: rgba(2, 6, 23, 0.64);
   border: 1px solid var(--border);
@@ -1807,7 +1781,6 @@ code, kbd, .mono {
   background: rgba(16, 185, 129, 0.16);
 }
 
-/* ---------- Modals ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1974,7 +1947,6 @@ code, kbd, .mono {
   flex-wrap: wrap;
 }
 
-/* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 920px) {
   .hero-body {
     grid-template-columns: 1fr;
