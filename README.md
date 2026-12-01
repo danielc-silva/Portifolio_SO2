@@ -1,6 +1,6 @@
-# 💻 Portfólio — Sistemas Operacionais II (`portifolio_so2`)
+# 💻 Portfólio — Sistemas Operacionais II (`Portifolio_SO2`)
 
-Repositório de estudos, resumos e materiais práticos da disciplina de **Sistemas Operacionais II** (**IFSul — Câmpus Passo Fundo**), mantido em [`danielc-silva/portifolio_so2`](https://github.com/danielc-silva/portifolio_so2).
+Repositório de estudos, resumos e materiais práticos da disciplina de **Sistemas Operacionais II** (**IFSul — Câmpus Passo Fundo**), mantido em [`danielc-silva/Portifolio_SO2`](https://github.com/danielc-silva/Portifolio_SO2).
 
 O conteúdo está organizado em duas etapas: fundamentos de **concorrência e sincronização** na **Parte 1** e **multithreading, sockets, sistemas distribuídos e tempo real (RTOS)** na **Parte 2**, acompanhada de uma aplicação web educativa interativa publicada no GitHub Pages.
 
@@ -24,7 +24,7 @@ Fundamentos de processos, threads, condições de corrida, primitivas de sincron
 
 Conteúdos avançados da segunda etapa da disciplina, com materiais em PDF e o jogo educativo **Kernel Ops — Arcade de SO2** focado exclusivamente nas Aulas 6 a 9.
 
-[![Jogar Arcade de SO2](https://img.shields.io/badge/🎮_ACESSAR_JOGOS_INTERATIVOS_%28PARTE_2%29-00C853?style=for-the-badge)](https://danielc-silva.github.io/portifolio_so2/Parte_2/)
+[![Jogar Arcade de SO2](https://img.shields.io/badge/🎮_ACESSAR_JOGOS_INTERATIVOS_%28PARTE_2%29-00C853?style=for-the-badge)](https://danielc-silva.github.io/Portifolio_SO2/Parte_2/)
 
 | Aula | Tema | Resumo do Conteúdo | Material |
 | :--- | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ Conteúdos avançados da segunda etapa da disciplina, com materiais em PDF e o j
 | **Aula 9** | SOs de Tempo Real (RTOS) | **Hard vs. Soft Real-Time**, deadlines, latência de interrupção e despacho, inversão e herança de prioridade (*Mars Pathfinder*), teste `Soma(Ci / Pi) <= 1`, controle de admissão, **RMS** e **EDF**. | [Abrir PDF](Parte_2/Aula_9/SOs%20de%20Tempo%20Real%20%28RTOS%29.pdf) |
 
 ### 🕹️ Mini-Jogos Interativos (Parte 2)
-Disponíveis em [`Parte_2/index.html`](Parte_2/index.html) e online no [GitHub Pages](https://danielc-silva.github.io/portifolio_so2/Parte_2/):
+Disponíveis em [`Parte_2/index.html`](Parte_2/index.html) e online no [GitHub Pages](https://danielc-silva.github.io/Portifolio_SO2/Parte_2/):
 
 1. **🧵 Thread Guardian (Aula 6):** simulador em tempo real de proteção da variável compartilhada `saldo` com Mutex, prevenção de Deadlock e desafios visuais de mapeamento (`N:1`, `1:1`, `M:N`).
 2. **🔌 Socket Rush (Aula 7):** montagem do fluxo de syscalls TCP (Servidor e Cliente), roteamento de pacotes entre **TCP** e **UDP**, além de cenários de RPC e loopback.
@@ -46,7 +46,7 @@ Disponíveis em [`Parte_2/index.html`](Parte_2/index.html) e online no [GitHub P
 ## 🗂️ Estrutura do Repositório
 
 ```text
-portifolio_so2/
+Portifolio_SO2/
 ├── README.md
 ├── Parte_1/
 │   ├── Aula 0.1/aula_0_1.md
