@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kernel Ops — Arcade de SO2 (Parte 2)</title>
+  <meta name="description" content="Jogo educativo interativo sobre Sistemas Operacionais II (Parte 2): Multithreading, Sockets, SOR/SOD e RTOS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- TOP HUD -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="btn-home-logo" class="brand-btn" title="Voltar ao Menu Principal" aria-label="Voltar ao Menu Principal">
+          <span class="brand-led"></span>
+          <span class="brand-text">
+            <strong>KERNEL_OPS</strong>
+            <small>SO2 // PARTE 2 ARCADE</small>
+          </span>
+        </button>
+        <button id="btn-back-menu" class="btn btn-ghost btn-sm hidden" aria-label="Voltar ao Menu Principal">
+          <span aria-hidden="true">←</span> Menu Principal
+        </button>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill hud-rank" title="Patente atual baseada no seu XP">
+          <span class="hud-label">RANK</span>
+          <strong id="hud-rank-name">USER_MODE</strong>
+        </div>
+
+        <div class="hud-pill hud-xp" title="Experiência acumulada nos mini-jogos">
+          <span class="hud-label">XP</span>
+          <strong id="hud-xp-value">0</strong>
+        </div>
+
+        <div class="hud-progress-wrap" title="Domínio geral da Parte 2">
+          <div class="hud-progress-meta">
+            <span>PARTE 2</span>
+            <strong id="hud-total-pct">0%</strong>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="hud-total-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="btn-open-pdfs" class="btn btn-outline btn-sm" title="Abrir PDFs das Aulas 6 a 9">
+          <span aria-hidden="true">📄</span> PDFs
+        </button>
+
+        <button id="btn-toggle-sfx" class="btn btn-icon" title="Alternar efeitos sonoros" aria-label="Alternar efeitos sonoros" aria-pressed="true">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="app-shell">
+    <!-- HUB VIEW -->
+    <section id="view-hub" class="view active" aria-label="Menu Principal">
+      <div class="hero-card">
+        <div class="hero-terminal-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="terminal-path">root@ifsul-so2:~/Parte_2$ ./kernel_ops --arcade</span>
+        </div>
+
+        <div class="hero-body">
+          <div class="hero-copy">
+            <div class="eyebrow">SISTEMAS OPERACIONAIS II • MÓDULO PARTE 2</div>
+            <h1>Kernel Ops <span class="accent-gradient">Arcade</span></h1>
+            <p class="hero-subtitle">
+              Domine <strong>Multithreading</strong>, <strong>Sockets &amp; Cliente-Servidor</strong>,
+              <strong>SOR vs. SOD</strong> e <strong>Tempo Real (RTOS)</strong> em 4 missões interativas com
+              feedback conceitual imediato para a prova.
+            </p>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-box">
+              <span class="metric-label">MISSÕES CONCLUÍDAS</span>
+              <strong id="stat-missions">0 / 4</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">PRECISÃO GLOBAL</span>
+              <strong id="stat-accuracy">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">MAIOR COMBO</span>
+              <strong id="stat-best-combo">0x</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick PDFs Bar -->
+        <div class="quick-pdfs">
+          <span class="quick-pdfs-label">📚 Material de Apoio (PDFs):</span>
+          <div id="quick-pdfs-list" class="quick-pdfs-links"></div>
+        </div>
+      </div>
+
+      <!-- 4 Mini-Game Cards Grid -->
+      <div class="section-heading">
+        <h2>Selecione uma Missão</h2>
+        <p>Cada mini-jogo corresponde a uma aula da <code>Parte_2/</code> e salva seu progresso localmente.</p>
+      </div>
+
+      <div id="missions-grid" class="missions-grid"></div>
+
+      <footer class="hub-footer">
+        <div class="footer-left">
+          <span>Portfólio SO2 — IFSul Câmpus Passo Fundo</span>
+          <span class="sep">•</span>
+          <span>100% HTML, CSS &amp; JS puro (GitHub Pages ready)</span>
+        </div>
+        <button id="btn-reset-progress" class="btn-link-danger">Reiniciar Progresso</button>
+      </footer>
+    </section>
+
+    <!-- GAME STAGE VIEW -->
+    <section id="view-game" class="view" aria-label="Área do Mini-Jogo">
+      <div class="game-top-bar">
+        <div class="game-title-meta">
+          <span id="game-lesson-badge" class="badge">AULA 06</span>
+          <h2 id="game-title">Missão</h2>
+        </div>
+
+        <div class="game-live-stats">
+          <div class="live-chip">
+            <span>RODADA</span>
+            <strong id="game-round-counter">1/8</strong>
+          </div>
+          <div class="live-chip">
+            <span>SCORE</span>
+            <strong id="game-score-counter">0</strong>
+          </div>
+          <div class="live-chip live-chip-combo">
+            <span>COMBO</span>
+            <strong id="game-combo-counter">1x</strong>
+          </div>
+          <a id="game-pdf-link" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+            📄 PDF da Aula
+          </a>
+        </div>
+      </div>
+
+      <div class="game-progress-strip">
+        <div id="game-progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <!-- Dynamic Mini-Game Mount Point -->
+      <div id="game-stage" class="game-stage"></div>
+
+      <!-- Persistent Concept Feedback Banner -->
+      <div id="feedback-box" class="feedback-box hidden" role="status" aria-live="polite">
+        <div class="feedback-header">
+          <div class="feedback-badge-wrap">
+            <span id="feedback-icon" class="feedback-icon">✓</span>
+            <strong id="feedback-title">Conceito Confirmado!</strong>
+          </div>
+          <span id="feedback-xp" class="feedback-xp">+100 XP</span>
+        </div>
+        <p id="feedback-text" class="feedback-text"></p>
+        <div class="feedback-actions">
+          <button id="btn-feedback-next" class="btn btn-primary">
+            Próxima Rodada <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PDF & QUICK STUDY DRAWER MODAL -->
+  <div id="pdf-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">REPOSITÓRIO // PARTE_2</span>
+          <h3 id="pdf-modal-title">PDFs das Aulas &amp; Cola Rápida</h3>
+        </div>
+        <button id="btn-close-pdfs" class="btn btn-icon" aria-label="Fechar janela de PDFs">✕</button>
+      </div>
+      <div id="pdf-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MISSION COMPLETE MODAL -->
+  <div id="summary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="modal-card summary-card">
+      <div class="summary-glow" aria-hidden="true"></div>
+      <span id="summary-badge" class="badge">MISSÃO CONCLUÍDA</span>
+      <h3 id="summary-title">Thread Guardian Finalizado!</h3>
+      <p id="summary-subtitle" class="summary-subtitle"></p>
+
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <span>PONTUAÇÃO</span>
+          <strong id="summary-score">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>ACERTOS</span>
+          <strong id="summary-hits">0/0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>XP GANHO</span>
+          <strong id="summary-xp" class="text-emerald">+0 XP</strong>
+        </div>
+      </div>
+
+      <div id="summary-takeaways" class="summary-takeaways"></div>
+
+      <div class="summary-actions">
+        <button id="btn-summary-replay" class="btn btn-outline">↻ Jogar Novamente</button>
+        <button id="btn-summary-hub" class="btn btn-primary">← Voltar ao Menu Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (pure vanilla JS, no bundler required, works on GitHub Pages & local file://) -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/games/threadGuardian.js"></script>
+  <script src="js/games/socketRush.js"></script>
+  <script src="js/games/sorSodClassifier.js"></script>
+  <script src="js/games/rtosDefense.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
