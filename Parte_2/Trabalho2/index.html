@@ -3,74 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistemas Multithreading — Guia Interativo (Trabalho 2 de SO2)</title>
-  <meta name="description" content="Guia técnico e laboratórios interativos sobre Sistemas Multithreading para o Trabalho 2 de Sistemas Operacionais II (IFSul), seguindo os critérios C.L.A.R.O.">
+  <title>Sistemas Multithreading — Guia Interativo (SO2)</title>
+  <meta name="description" content="Guia interativo minimalista sobre Sistemas Multithreading (Trabalho 2 de SO2) seguindo os critérios C.L.A.R.O., com simuladores visuais de Mutex, Concorrência vs. Paralelismo e Modelos N:1 e 1:1.">
 
-  <!-- Favicon SVG inline (sem dependências externas) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M16 20h32M16 32h32M16 44h32' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='20' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%234ade80'/%3E%3Ccircle cx='30' cy='44' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M16 20h32M16 32h32M16 44h32' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='20' r='4' fill='%2393c5fd'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%234ade80'/%3E%3Ccircle cx='30' cy='44' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
 
-  <!-- Tipografia limpa com fallback instantâneo do sistema -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Link de acessibilidade para navegação por teclado -->
-  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- Barra de progresso de leitura fixa no topo -->
-  <div class="reading-progress-track" role="progressbar" aria-label="Progresso de leitura da página" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div id="reading-progress-bar" class="reading-progress-bar"></div>
+  <!-- Barra discreta de progresso de leitura -->
+  <div class="progress-line-track" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="reading-progress" class="progress-line-fill"></div>
   </div>
 
-  <!-- Região aria-live para feedback acessível de controles -->
-  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <!-- Anúncios acessíveis para leitores de tela -->
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Cabeçalho fixo com marca, navegação rápida mobile e barra de acessibilidade -->
-  <header class="topbar" role="banner">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <button id="btn-mobile-menu" class="icon-btn mobile-only" type="button" aria-label="Abrir índice de seções" aria-expanded="false" aria-controls="sidebar-nav">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
+  <!-- Barra superior minimalista -->
+  <header class="navbar" id="topo">
+    <div class="navbar-inner">
+      <a href="#topo" class="brand" aria-label="Voltar ao topo">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SO2 <strong>Multithreading</strong></span>
+      </a>
 
-        <a href="#topo" class="brand" aria-label="Voltar ao início da página">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <path d="M4 6h16M4 12h16M4 18h16"></path>
-              <circle cx="9" cy="6" r="2.2" fill="currentColor"></circle>
-              <circle cx="15" cy="12" r="2.2" fill="currentColor"></circle>
-              <circle cx="11" cy="18" r="2.2" fill="currentColor"></circle>
-            </svg>
-          </span>
-          <span class="brand-text">
-            <strong>SO2 • Trabalho 2</strong>
-            <span>Sistemas Multithreading</span>
-          </span>
-        </a>
-      </div>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#conceito" class="nav-link" data-nav="conceito">Conceito</a>
+        <a href="#simuladores" class="nav-link" data-nav="simuladores">Simuladores</a>
+        <a href="#codigo" class="nav-link" data-nav="codigo">Código</a>
+        <a href="#quiz" class="nav-link" data-nav="quiz">Quiz</a>
+      </nav>
 
-      <!-- Barra de Acessibilidade (Fonte A-/A+ e Modo Claro/Escuro) -->
-      <div class="a11y-toolbar" role="toolbar" aria-label="Controles de acessibilidade visual">
-        <div class="font-control-group" role="group" aria-label="Tamanho da fonte">
-          <button id="btn-font-dec" class="tool-btn" type="button" aria-label="Diminuir tamanho da fonte" title="Diminuir fonte (A-)">A-</button>
-          <button id="btn-font-reset" class="tool-btn tool-btn-pct" type="button" aria-label="Restaurar tamanho padrão da fonte" title="Restaurar fonte para 100%">
-            <span id="font-size-label">100%</span>
+      <div class="a11y-controls" role="toolbar" aria-label="Acessibilidade visual">
+        <div class="font-controls" role="group" aria-label="Ajustar tamanho da fonte">
+          <button id="btn-font-dec" class="ghost-tool" type="button" aria-label="Diminuir fonte" title="Diminuir fonte">A-</button>
+          <button id="btn-font-reset" class="ghost-tool font-pct" type="button" aria-label="Restaurar tamanho padrão da fonte" title="Restaurar fonte para 100%">
+            <span id="font-label">100%</span>
           </button>
-          <button id="btn-font-inc" class="tool-btn" type="button" aria-label="Aumentar tamanho da fonte" title="Aumentar fonte (A+)">A+</button>
+          <button id="btn-font-inc" class="ghost-tool" type="button" aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
         </div>
 
-        <button id="btn-theme-toggle" class="tool-btn theme-btn" type="button" aria-pressed="false" aria-label="Ativar modo escuro" title="Alternar entre Modo Claro e Modo Escuro">
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-theme" class="ghost-tool theme-toggle" type="button" aria-pressed="false" aria-label="Alternar modo escuro" title="Alternar tema claro/escuro">
+          <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -81,281 +64,107 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <span id="theme-toggle-text" class="theme-label">Escuro</span>
+          <span class="sr-only" id="theme-sr">Modo claro ativo</span>
         </button>
       </div>
     </div>
-
-    <!-- Barra horizontal de âncoras rápidas para telas menores -->
-    <nav class="quick-nav-strip" aria-label="Navegação rápida por seções">
-      <a href="#secao-1" class="quick-pill" data-section="secao-1">1. Processo vs. Thread</a>
-      <a href="#secao-2" class="quick-pill" data-section="secao-2">2. Concorrência vs. Paralelismo</a>
-      <a href="#secao-3" class="quick-pill" data-section="secao-3">3. Modelos N:1 / 1:1 / M:N</a>
-      <a href="#secao-4" class="quick-pill" data-section="secao-4">4. Ciclo de Vida &amp; Pool</a>
-      <a href="#secao-5" class="quick-pill" data-section="secao-5">5. Mutex, Riscos &amp; Amdahl</a>
-      <a href="#secao-6" class="quick-pill" data-section="secao-6">6. Código C++</a>
-      <a href="#secao-7" class="quick-pill" data-section="secao-7">7. Quiz Relâmpago</a>
-    </nav>
   </header>
 
-  <!-- Backdrop do drawer mobile -->
-  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
-
-  <!-- Layout principal: Sidebar fixa de navegação + Conteúdo -->
-  <div class="page-layout" id="topo">
-    <aside id="sidebar-nav" class="sidebar" aria-label="Índice do Guia">
-      <div class="sidebar-header">
-        <span class="sidebar-title">Navegação Rápida</span>
-        <button id="btn-close-menu" class="icon-btn mobile-only" type="button" aria-label="Fechar índice">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <main id="conteudo" class="container" tabindex="-1">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <p class="eyebrow">Trabalho 2 • Sistemas Operacionais II</p>
+      <h1 id="hero-heading">Sistemas Multithreading</h1>
+      <p class="hero-subtitle">
+        Entenda na prática como várias threads compartilham memória, disputam recursos com Mutex e escalam em múltiplos núcleos — direto ao ponto.
+      </p>
+      <div class="hero-actions">
+        <a href="#simuladores" class="btn btn-primary">Explorar Simuladores</a>
+        <a href="#quiz" class="btn btn-subtle">Responder Quiz (5 questões)</a>
       </div>
+    </section>
 
-      <nav class="toc-nav" aria-label="Seções do trabalho">
-        <a href="#secao-1" class="toc-link active" data-section="secao-1">
-          <span class="toc-num">01</span>
-          <span>Processo vs. Thread</span>
-        </a>
-        <a href="#secao-2" class="toc-link" data-section="secao-2">
-          <span class="toc-num">02</span>
-          <span>Concorrência vs. Paralelismo</span>
-        </a>
-        <a href="#secao-3" class="toc-link" data-section="secao-3">
-          <span class="toc-num">03</span>
-          <span>Modelos de Mapeamento</span>
-        </a>
-        <a href="#secao-4" class="toc-link" data-section="secao-4">
-          <span class="toc-num">04</span>
-          <span>Ciclo de Vida e Recursos</span>
-        </a>
-        <a href="#secao-5" class="toc-link" data-section="secao-5">
-          <span class="toc-num">05</span>
-          <span>Sincronização e Lei de Amdahl</span>
-        </a>
-        <a href="#secao-6" class="toc-link" data-section="secao-6">
-          <span class="toc-num">06</span>
-          <span>Código Prático em C++</span>
-        </a>
-        <a href="#secao-7" class="toc-link" data-section="secao-7">
-          <span class="toc-num">07</span>
-          <span>Quiz Relâmpago (5 questões)</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-card">
-        <span class="sidebar-card-eyebrow">Método C.L.A.R.O.</span>
-        <ul class="claro-mini-list">
-          <li><strong>C</strong>orretude técnica de SO</li>
-          <li><strong>L</strong>egibilidade escaneável</li>
-          <li><strong>A</strong>cessibilidade AA + teclado</li>
-          <li><strong>R</strong>apidez de consulta</li>
-          <li><strong>O</strong>bjetividade com simuladores</li>
-        </ul>
-      </div>
-
-      <div class="sidebar-footer-links">
-        <a href="../index.html" class="sidebar-ext-link">
-          <span aria-hidden="true">🕹️</span> Jogos da Parte 2
-        </a>
-        <a href="../Aula_6/Sistemas%20Multithreading.pdf" class="sidebar-ext-link" target="_blank" rel="noopener noreferrer">
-          <span aria-hidden="true">📄</span> PDF da Aula 6
-        </a>
-      </div>
-    </aside>
-
-    <main id="conteudo-principal" class="main-content" tabindex="-1">
-      <!-- ==================== HERO ==================== -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-badges">
-          <span class="badge badge-primary">IFSul — Câmpus Passo Fundo</span>
-          <span class="badge badge-neutral">Sistemas Operacionais II • Aula 6</span>
-        </div>
-
-        <h1 id="hero-title">Sistemas Multithreading — Guia Interativo <span class="title-sub">(Trabalho 2 de SO2)</span></h1>
-
-        <p class="hero-lead">
-          Referência direta ao ponto com <strong>laboratórios visuais em tempo real</strong> para dominar arquitetura de threads, concorrência, paralelismo, mapeamento no kernel, sincronização com Mutex e Lei de Amdahl.
+    <!-- ==================== 1. CONCEITO: PROCESSO VS. THREAD ==================== -->
+    <section id="conceito" class="section" aria-labelledby="sec-conceito">
+      <div class="section-head">
+        <span class="step-label">01 • Conceito</span>
+        <h2 id="sec-conceito">Processo vs. Thread</h2>
+        <p class="section-lead">
+          Todas as threads de um processo dividem o mesmo espaço de memória, mas cada uma mantém seu próprio controle de execução.
         </p>
+      </div>
 
-        <div class="hero-actions">
-          <a href="#secao-1" class="btn btn-primary">
-            Começar pelo Raio-X
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
-          <a href="#secao-5" class="btn btn-secondary">Simular Mutex &amp; Amdahl</a>
-          <a href="#secao-7" class="btn btn-ghost">Ir ao Quiz Relâmpago</a>
+      <div class="card">
+        <p class="action-hint">Clique em qualquer bloco abaixo para ver o papel do recurso e se ele pode causar conflito.</p>
+
+        <div class="xray-columns">
+          <!-- Coluna 1: Compartilhado -->
+          <div class="xray-col">
+            <div class="xray-col-head">
+              <h3>Compartilhado no Processo</h3>
+              <span class="pill-tag">Mesmo endereço</span>
+            </div>
+            <div class="xray-list">
+              <button type="button" class="xray-item active" data-xray="dados" aria-pressed="true">
+                <strong>Dados e Globais</strong>
+                <span>Variáveis globais (ex.: <code>estoque</code>, <code>saldo</code>)</span>
+              </button>
+              <button type="button" class="xray-item" data-xray="heap" aria-pressed="false">
+                <strong>Memória Heap</strong>
+                <span>Objetos dinâmicos (<code>new</code> / <code>malloc</code>)</span>
+              </button>
+              <button type="button" class="xray-item" data-xray="codigo" aria-pressed="false">
+                <strong>Código (.text)</strong>
+                <span>Instruções executáveis do programa</span>
+              </button>
+              <button type="button" class="xray-item" data-xray="arquivos" aria-pressed="false">
+                <strong>Arquivos e Sockets</strong>
+                <span>Descritores de E/S e conexões abertas</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Coluna 2: Privado -->
+          <div class="xray-col">
+            <div class="xray-col-head">
+              <h3>Privado de Cada Thread</h3>
+              <span class="pill-tag">Isolado (TCB)</span>
+            </div>
+            <div class="xray-list">
+              <button type="button" class="xray-item" data-xray="stack" aria-pressed="false">
+                <strong>Pilha (Stack)</strong>
+                <span>Variáveis locais e chamadas de função</span>
+              </button>
+              <button type="button" class="xray-item" data-xray="registradores" aria-pressed="false">
+                <strong>Registradores da CPU</strong>
+                <span>Valores temporários durante cálculos</span>
+              </button>
+              <button type="button" class="xray-item" data-xray="pc" aria-pressed="false">
+                <strong>Contador de Programa (PC)</strong>
+                <span>Endereço da próxima instrução da thread</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="hero-metrics" aria-label="Resumo dos módulos do guia">
-          <div class="metric-item">
-            <strong>5 Laboratórios</strong>
-            <span>Simulações interativas ao vivo</span>
+        <!-- Explicação limpa em 2 linhas -->
+        <div class="xray-inspector" aria-live="polite">
+          <div class="inspector-top">
+            <strong id="xray-title">Dados e Variáveis Globais</strong>
+            <span id="xray-tag" class="status-badge badge-warn">Exige sincronização</span>
           </div>
-          <div class="metric-item">
-            <strong>C++11/17</strong>
-            <span>Exemplo pronto com <code>lock_guard</code></span>
-          </div>
-          <div class="metric-item">
-            <strong>WCAG AA</strong>
-            <span>Alto contraste, <code>A-/A+</code> e teclado</span>
-          </div>
-          <div class="metric-item">
-            <strong>5 Questões</strong>
-            <span>Quiz estilo ENADE / POSCOMP</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SEÇÃO 1: PROCESSO VS THREAD ==================== -->
-      <section id="secao-1" class="content-section" aria-labelledby="sec1-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 01 • Arquitetura de Memória</span>
-          <h2 id="sec1-title">Processo vs. Thread (Raio-X Interativo)</h2>
-          <p class="section-summary">
-            Um <strong>processo</strong> é a unidade de alocação de recursos e isolamento do SO. Uma <strong>thread</strong> (processo leve) é o fluxo independente de execução dentro desse processo: todas compartilham o mesmo espaço de endereçamento, mas cada uma mantém seu próprio contexto de execução.
+          <p id="xray-text">
+            Visíveis para todas as threads ao mesmo tempo. Se duas threads alterarem a mesma variável sem trava, ocorre Condição de Corrida.
           </p>
         </div>
+      </div>
 
-        <div class="lab-card" aria-label="Raio-X Interativo de Processo Multithread">
-          <div class="lab-toolbar">
-            <div class="lab-title-group">
-              <h3>Raio-X de um Processo Multithread</h3>
-              <p class="lab-hint">Clique, passe o mouse ou navegue com <kbd>Tab</kbd> nos blocos para inspecionar o papel de cada recurso.</p>
-            </div>
-            <div class="filter-group" role="group" aria-label="Filtrar categoria de recursos">
-              <button type="button" class="filter-btn active" data-xray-filter="all" aria-pressed="true">Todos</button>
-              <button type="button" class="filter-btn filter-shared" data-xray-filter="shared" aria-pressed="false">Compartilhados</button>
-              <button type="button" class="filter-btn filter-private" data-xray-filter="private" aria-pressed="false">Privados</button>
-            </div>
-          </div>
-
-          <div class="xray-grid">
-            <!-- Diagrama do Processo -->
-            <div class="process-box" role="region" aria-label="Diagrama de memória do processo">
-              <div class="process-box-header">
-                <span class="mono-tag">PROCESSO (PID 4092 • Espaço de Endereçamento Único)</span>
-                <span class="legend-inline">
-                  <span class="dot-legend dot-shared"></span> Compartilhado
-                  <span class="dot-legend dot-private"></span> Privado por Thread
-                </span>
-              </div>
-
-              <!-- Zona de Recursos Compartilhados -->
-              <div class="xray-zone xray-zone-shared">
-                <div class="zone-label">Recursos Compartilhados entre Todas as Threads</div>
-                <div class="shared-blocks">
-                  <button type="button" class="xray-block block-shared active" data-xray-key="codigo" aria-pressed="true">
-                    <span class="block-code">.text</span>
-                    <strong>Código</strong>
-                    <small>Instruções do programa</small>
-                  </button>
-                  <button type="button" class="xray-block block-shared" data-xray-key="dados" aria-pressed="false">
-                    <span class="block-code">.data / .bss</span>
-                    <strong>Dados / Globais</strong>
-                    <small>Ex.: <code>int saldo</code></small>
-                  </button>
-                  <button type="button" class="xray-block block-shared" data-xray-key="heap" aria-pressed="false">
-                    <span class="block-code">heap</span>
-                    <strong>Memória Heap</strong>
-                    <small><code>new</code> / <code>malloc</code></small>
-                  </button>
-                  <button type="button" class="xray-block block-shared" data-xray-key="arquivos" aria-pressed="false">
-                    <span class="block-code">FDs / I/O</span>
-                    <strong>Arquivos e Sockets</strong>
-                    <small>Tabela de descritores</small>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Zona de Threads (Recursos Privados) -->
-              <div class="xray-zone xray-zone-private">
-                <div class="zone-label">Recursos Privados de Cada Thread (Contexto / TCB)</div>
-                <div class="threads-columns">
-                  <div class="thread-lane">
-                    <div class="thread-lane-title">Thread 1 <span class="mono-mini">TID #1</span></div>
-                    <button type="button" class="xray-block block-private" data-xray-key="stack" aria-pressed="false">
-                      <strong>Pilha (Stack)</strong>
-                      <small>Variáveis locais &amp; chamadas</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="registradores" aria-pressed="false">
-                      <strong>Registradores</strong>
-                      <small>AX, BX, SP, Flags</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="pc" aria-pressed="false">
-                      <strong>PC</strong>
-                      <small>Próxima instrução</small>
-                    </button>
-                  </div>
-
-                  <div class="thread-lane">
-                    <div class="thread-lane-title">Thread 2 <span class="mono-mini">TID #2</span></div>
-                    <button type="button" class="xray-block block-private" data-xray-key="stack" aria-pressed="false">
-                      <strong>Pilha (Stack)</strong>
-                      <small>Variáveis locais &amp; chamadas</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="registradores" aria-pressed="false">
-                      <strong>Registradores</strong>
-                      <small>AX, BX, SP, Flags</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="pc" aria-pressed="false">
-                      <strong>PC</strong>
-                      <small>Próxima instrução</small>
-                    </button>
-                  </div>
-
-                  <div class="thread-lane">
-                    <div class="thread-lane-title">Thread 3 <span class="mono-mini">TID #3</span></div>
-                    <button type="button" class="xray-block block-private" data-xray-key="stack" aria-pressed="false">
-                      <strong>Pilha (Stack)</strong>
-                      <small>Variáveis locais &amp; chamadas</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="registradores" aria-pressed="false">
-                      <strong>Registradores</strong>
-                      <small>AX, BX, SP, Flags</small>
-                    </button>
-                    <button type="button" class="xray-block block-private" data-xray-key="pc" aria-pressed="false">
-                      <strong>PC</strong>
-                      <small>Próxima instrução</small>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Painel Inspetor Dinâmico -->
-            <aside class="inspector-panel" aria-live="polite" aria-label="Detalhes do recurso selecionado">
-              <div id="xray-badge" class="inspector-badge badge-shared">Recurso Compartilhado</div>
-              <h4 id="xray-title">Código do Programa (.text)</h4>
-              <p id="xray-desc">
-                Contém as instruções binárias executáveis carregadas em memória (normalmente somente leitura). Todas as threads do processo podem executar a mesma função simultaneamente, cada uma em seu próprio ponto de execução.
-              </p>
-              <div class="inspector-box">
-                <span class="inspector-box-label">Impacto em Multithreading</span>
-                <p id="xray-impact">
-                  Como o segmento de código é imutável, executá-lo em paralelo não causa condição de corrida; o cuidado recai sobre os dados manipulados por essas instruções.
-                </p>
-              </div>
-              <div class="inspector-meta">
-                <span><strong>Escopo:</strong> <span id="xray-scope">Todo o Processo</span></span>
-                <span><strong>Risco de Race Condition:</strong> <span id="xray-risk">Nenhum (somente leitura)</span></span>
-              </div>
-            </aside>
-          </div>
-        </div>
-
-        <!-- Tabela Comparativa Rápida -->
-        <div class="table-card">
-          <div class="table-card-header">
-            <h3>Comparativo Direto: Processo vs. Thread</h3>
-          </div>
-          <div class="table-responsive">
-            <table class="data-table">
+      <!-- Detalhes expansíveis para manter a tela limpa -->
+      <details class="clean-details">
+        <summary>Comparar Processo vs. Thread e ver Ciclo de Vida, Thread Pool e TLS</summary>
+        <div class="details-body">
+          <div class="table-wrap">
+            <table class="clean-table">
               <thead>
                 <tr>
                   <th scope="col">Critério</th>
@@ -365,797 +174,490 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Custo de criação</th>
-                  <td><strong>Alto:</strong> exige duplicar/alocar espaço de endereçamento, tabela de páginas e PCB completo.</td>
-                  <td><strong>Baixo:</strong> reaproveita o endereço do processo; cria apenas TCB, pilha e contexto de CPU.</td>
-                </tr>
-                <tr>
-                  <th scope="row">Troca de contexto</th>
-                  <td><strong>Mais cara:</strong> troca tabela de páginas (CR3), invalida entradas da TLB e sofre mais cache misses.</td>
-                  <td><strong>Mais rápida:</strong> mantém o mesmo espaço de endereçamento e TLB; salva/restaura só registradores, PC e SP.</td>
+                  <th scope="row">Criação e troca</th>
+                  <td>Custo alto (duplica memória e troca tabela de páginas).</td>
+                  <td>Custo baixo (mantém memória e troca só PC, stack e registradores).</td>
                 </tr>
                 <tr>
                   <th scope="row">Comunicação</th>
-                  <td><strong>Indireta (IPC):</strong> requer pipes, sockets, filas de mensagens ou memória compartilhada explícita (syscalls).</td>
-                  <td><strong>Direta e rápida:</strong> leitura/escrita imediata em variáveis globais e <em>heap</em> (exige sincronização).</td>
+                  <td>Exige IPC (pipes, sockets, filas no SO).</td>
+                  <td>Direta via variáveis globais e <em>heap</em>.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Isolamento e falhas</th>
-                  <td><strong>Alto:</strong> falha grave (ex.: <em>segfault</em>) em um processo não derruba outros processos.</td>
-                  <td><strong>Baixo:</strong> erro fatal ou corrupção de memória em uma thread pode derrubar o processo inteiro.</td>
+                  <th scope="row">Isolamento</th>
+                  <td>Alto: falha em um processo não derruba outros.</td>
+                  <td>Baixo: erro grave em uma thread derruba o processo todo.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
 
-      <!-- ==================== SEÇÃO 2: CONCORRÊNCIA VS PARALELISMO ==================== -->
-      <section id="secao-2" class="content-section" aria-labelledby="sec2-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 02 • Escalonamento de CPU</span>
-          <h2 id="sec2-title">Concorrência vs. Paralelismo (Simulador Animado)</h2>
-          <p class="section-summary">
-            <strong>Concorrência</strong> é lidar com múltiplas tarefas intercalando fatias de tempo; <strong>Paralelismo</strong> é executá-las literalmente no mesmo instante físico usando múltiplos núcleos.
-          </p>
+          <ul class="concise-bullets">
+            <li><strong>Ciclo de vida:</strong> <code>New</code> → <code>Ready</code> → <code>Running</code> ↔ <code>Blocked</code> → <code>Terminated</code> (ao sair de <code>Blocked</code>, volta sempre para <code>Ready</code>).</li>
+            <li><strong>Thread Pool:</strong> mantém um grupo fixo de threads reutilizáveis lendo de uma fila, evitando estourar a RAM em servidores movimentados.</li>
+            <li><strong>TLS (Thread Local Storage):</strong> variável global/estática (<code>thread_local</code>) com cópia independente para cada thread.</li>
+            <li><strong>Cancelamento:</strong> <em>Assíncrono</em> encerra na hora (risco de deixar mutex travado); <em>Diferido</em> (seguro) encerra apenas em pontos seguros.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== 2. SIMULADORES INTERATIVOS ==================== -->
+    <section id="simuladores" class="section" aria-labelledby="sec-simuladores">
+      <div class="section-head">
+        <span class="step-label">02 • Laboratório Visual</span>
+        <h2 id="sec-simuladores">Simuladores Interativos</h2>
+        <p class="section-lead">
+          Escolha um dos três laboratórios abaixo para observar na prática exclusão mútua, paralelismo e bloqueio de E/S.
+        </p>
+      </div>
+
+      <!-- Abas grandes e claras para os 3 simuladores -->
+      <div class="sim-tabs" role="tablist" aria-label="Escolher simulador">
+        <button type="button" class="sim-tab active" role="tab" id="tab-mutex" aria-selected="true" aria-controls="panel-mutex" data-sim-tab="mutex">
+          <span class="tab-num">1</span>
+          <span class="tab-copy">
+            <strong>O Último Ingresso</strong>
+            <small>Condição de Corrida vs. Mutex</small>
+          </span>
+        </button>
+
+        <button type="button" class="sim-tab" role="tab" id="tab-cpu" aria-selected="false" aria-controls="panel-cpu" data-sim-tab="cpu">
+          <span class="tab-num">2</span>
+          <span class="tab-copy">
+            <strong>1 vs. 3 Núcleos</strong>
+            <small>Concorrência vs. Paralelismo</small>
+          </span>
+        </button>
+
+        <button type="button" class="sim-tab" role="tab" id="tab-map" aria-selected="false" aria-controls="panel-map" data-sim-tab="map">
+          <span class="tab-num">3</span>
+          <span class="tab-copy">
+            <strong>Modelos N:1 vs. 1:1</strong>
+            <small>Bloqueio de E/S em Disco</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- ===== SIMULADOR A: O ÚLTIMO INGRESSO (MUTEX) ===== -->
+      <div id="panel-mutex" class="card sim-panel" role="tabpanel" aria-labelledby="tab-mutex">
+        <p class="action-hint">
+          Clique em <strong>Rodar SEM Mutex</strong> para ver dois clientes comprarem o único ingresso, depois compare com <strong>Rodar COM Mutex</strong>.
+        </p>
+
+        <div class="controls-bar">
+          <div class="controls-primary">
+            <button id="btn-run-unsafe" type="button" class="btn btn-danger-soft">Rodar SEM Mutex (Corrida)</button>
+            <button id="btn-run-safe" type="button" class="btn btn-primary">Rodar COM Mutex (Seguro)</button>
+          </div>
+          <div class="controls-secondary">
+            <button id="btn-ticket-step" type="button" class="btn btn-subtle btn-sm">Passo a passo</button>
+            <button id="btn-ticket-speed" type="button" class="btn btn-subtle btn-sm" aria-pressed="false" title="Alternar velocidade da animação">Vel: Lenta</button>
+            <button id="btn-ticket-reset" type="button" class="btn btn-subtle btn-sm">Reiniciar</button>
+          </div>
         </div>
 
-        <div class="lab-card" aria-label="Simulador animado de Concorrência e Paralelismo">
-          <div class="lab-toolbar lab-toolbar-wrap">
-            <div class="segmented-control" role="radiogroup" aria-label="Modo de execução da CPU">
-              <button type="button" class="seg-btn active" data-cpu-mode="mono" role="radio" aria-checked="true">
-                Monocore (1 Núcleo)
-              </button>
-              <button type="button" class="seg-btn" data-cpu-mode="dual" role="radio" aria-checked="false">
-                Multicore (2 Núcleos)
-              </button>
-              <button type="button" class="seg-btn" data-cpu-mode="quad" role="radio" aria-checked="false">
-                Multicore (4 Núcleos)
-              </button>
+        <!-- Palco visual: Cliente A | Região Crítica com Cadeado | Cliente B -->
+        <div class="ticket-stage">
+          <!-- Thread 1: Cliente A -->
+          <div id="client-a" class="client-card">
+            <div class="client-head">
+              <div class="client-id">
+                <span class="client-avatar">A</span>
+                <div>
+                  <strong>Cliente A</strong>
+                  <small>Thread 1</small>
+                </div>
+              </div>
+              <span id="status-a" class="status-badge badge-neutral">Pronto</span>
             </div>
 
-            <div class="sim-controls">
-              <button id="btn-cpu-play" type="button" class="btn btn-primary btn-sm" aria-label="Iniciar ou pausar simulação">
-                <span id="cpu-play-icon" aria-hidden="true">▶</span>
-                <span id="cpu-play-label">Play</span>
-              </button>
-              <button id="btn-cpu-reset" type="button" class="btn btn-secondary btn-sm" aria-label="Reiniciar simulação">
-                ↺ Reset
-              </button>
-              <label class="speed-select-label" for="cpu-speed">
-                <span class="sr-only">Velocidade da animação</span>
-                <select id="cpu-speed" class="compact-select" aria-label="Velocidade da simulação">
-                  <option value="850">0.5× Lento</option>
-                  <option value="480" selected>1× Normal</option>
-                  <option value="240">2× Rápido</option>
-                </select>
-              </label>
+            <div class="client-mem">
+              <span>Valor lido:</span>
+              <strong id="mem-a" class="mono">—</strong>
             </div>
+
+            <ol class="step-list" aria-label="Passos do Cliente A">
+              <li id="a-step-1" class="step-item"><span class="step-dot">1</span> Ler Estoque</li>
+              <li id="a-step-2" class="step-item"><span class="step-dot">2</span> Verificar / Subtrair</li>
+              <li id="a-step-3" class="step-item"><span class="step-dot">3</span> Salvar</li>
+            </ol>
           </div>
 
-          <!-- Status em tempo real -->
-          <div class="sim-statusbar" aria-live="polite">
-            <div class="stat-pill">
-              <span>Modo</span>
-              <strong id="cpu-mode-badge">Concorrência (Time Slicing)</strong>
+          <!-- Centro: Região Crítica + Cadeado Grande -->
+          <div id="critical-box" class="critical-box">
+            <div id="padlock-gate" class="padlock-gate gate-open">
+              <span id="padlock-icon" class="padlock-icon" aria-hidden="true">🔓</span>
+              <span id="padlock-text" class="padlock-text">Porta Aberta (Sem Trava)</span>
             </div>
-            <div class="stat-pill">
-              <span>Ciclo (Tick)</span>
-              <strong id="cpu-tick-val" class="mono">0 / 18</strong>
-            </div>
-            <div class="stat-pill">
-              <span>Trocas de Contexto</span>
-              <strong id="cpu-switches-val" class="mono">0</strong>
-            </div>
-            <div class="stat-pill">
-              <span>Estado</span>
-              <strong id="cpu-status-val">Pronto para iniciar</strong>
-            </div>
-          </div>
 
-          <!-- Núcleos de CPU ao vivo -->
-          <div id="cpu-cores-grid" class="cpu-cores-grid" aria-label="Estado atual dos núcleos da CPU"></div>
-
-          <!-- Linha do tempo (Gantt) -->
-          <div class="timeline-wrapper">
-            <div class="timeline-header">
-              <h4>Linha do Tempo de Execução (Fatias de CPU / Quantum)</h4>
-              <div class="thread-legend">
-                <span class="legend-chip chip-t1">T1 • Interface</span>
-                <span class="legend-chip chip-t2">T2 • Cálculo</span>
-                <span class="legend-chip chip-t3">T3 • Compressão</span>
+            <div class="critical-body">
+              <span class="critical-label">REGIÃO CRÍTICA</span>
+              <div class="stock-readout">
+                <span class="stock-caption">Estoque de Ingressos</span>
+                <strong id="stock-number" class="stock-number mono">1</strong>
+              </div>
+              <div id="issued-tickets" class="issued-tickets" aria-label="Ingressos emitidos">
+                <span class="ticket-placeholder">Nenhum ingresso emitido ainda</span>
               </div>
             </div>
-            <div id="cpu-timeline" class="cpu-timeline" aria-label="Gráfico de linha do tempo por núcleo"></div>
           </div>
 
-          <!-- Progresso das 3 Threads -->
-          <div class="thread-progress-grid" aria-label="Progresso de conclusão de cada thread">
-            <div class="tp-item">
-              <div class="tp-head">
-                <span class="tp-name"><span class="dot-t1"></span> Thread 1 (Interface)</span>
-                <span id="tp-val-1" class="mono">0 / 6 unidades</span>
+          <!-- Thread 2: Cliente B -->
+          <div id="client-b" class="client-card">
+            <div class="client-head">
+              <div class="client-id">
+                <span class="client-avatar">B</span>
+                <div>
+                  <strong>Cliente B</strong>
+                  <small>Thread 2</small>
+                </div>
               </div>
-              <div class="progress-rail"><div id="tp-bar-1" class="progress-fill fill-t1"></div></div>
-            </div>
-            <div class="tp-item">
-              <div class="tp-head">
-                <span class="tp-name"><span class="dot-t2"></span> Thread 2 (Cálculo)</span>
-                <span id="tp-val-2" class="mono">0 / 6 unidades</span>
-              </div>
-              <div class="progress-rail"><div id="tp-bar-2" class="progress-fill fill-t2"></div></div>
-            </div>
-            <div class="tp-item">
-              <div class="tp-head">
-                <span class="tp-name"><span class="dot-t3"></span> Thread 3 (Compressão)</span>
-                <span id="tp-val-3" class="mono">0 / 6 unidades</span>
-              </div>
-              <div class="progress-rail"><div id="tp-bar-3" class="progress-fill fill-t3"></div></div>
-            </div>
-          </div>
-
-          <p id="cpu-live-note" class="lab-footnote">
-            No modo <strong>Monocore</strong>, apenas 1 thread usa a CPU por tick. O escalonador alterna fatias curtas (<em>time slicing</em>) dando a sensação de simultaneidade — exige 18 ticks totais para concluir 3 tarefas de 6 unidades.
-          </p>
-        </div>
-
-        <!-- Explicação curta e direta abaixo da animação -->
-        <div class="two-col-cards">
-          <article class="info-card accent-top-blue">
-            <h3>Concorrência (Intercalação)</h3>
-            <p>
-              Capacidade de <strong>estruturar e progredir múltiplas tarefas</strong> dentro do mesmo intervalo de tempo. Funciona mesmo em uma CPU de <strong>1 único núcleo</strong> via <em>time slicing</em> (trocas rápidas de contexto controladas pelo escalonador).
-            </p>
-            <span class="card-takeaway">Foco: responsividade e organização de múltiplos fluxos.</span>
-          </article>
-          <article class="info-card accent-top-green">
-            <h3>Paralelismo (Simultaneidade Física)</h3>
-            <p>
-              Capacidade de <strong>executar duas ou mais instruções no exato mesmo instante físico</strong>. Exige hardware <strong>multicore</strong> ou multiprocessado. Todo paralelismo envolve concorrência, mas nem toda concorrência é paralela.
-            </p>
-            <span class="card-takeaway">Foco: vazão (throughput) e redução do tempo real de execução.</span>
-          </article>
-        </div>
-      </section>
-
-      <!-- ==================== SEÇÃO 3: MODELOS DE MAPEAMENTO ==================== -->
-      <section id="secao-3" class="content-section" aria-labelledby="sec3-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 03 • Espaço de Usuário vs. Kernel</span>
-          <h2 id="sec3-title">Modelos de Mapeamento de Threads (Laboratório Interativo)</h2>
-          <p class="section-summary">
-            Threads criadas pela aplicação (<strong>ULT</strong> — <em>User-Level Threads</em>) precisam ser mapeadas para threads gerenciadas pelo núcleo do SO (<strong>KLT</strong> — <em>Kernel-Level Threads</em>). Teste o impacto de uma chamada bloqueante de E/S em cada modelo.
-          </p>
-        </div>
-
-        <div class="lab-card" aria-label="Laboratório Interativo de Modelos de Mapeamento de Threads">
-          <div class="lab-toolbar lab-toolbar-wrap">
-            <div class="segmented-control" role="tablist" aria-label="Escolher modelo de mapeamento">
-              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-map-model="n1">
-                Muitos-para-Um (N:1)
-              </button>
-              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-map-model="11">
-                Um-para-Um (1:1)
-              </button>
-              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-map-model="mn">
-                Muitos-para-Muitos (M:N)
-              </button>
+              <span id="status-b" class="status-badge badge-neutral">Pronto</span>
             </div>
 
-            <div class="sim-controls">
-              <button id="btn-map-io" type="button" class="btn btn-danger btn-sm">
-                ⚡ Simular Chamada Bloqueante de E/S na Thread 1
-              </button>
-              <button id="btn-map-reset" type="button" class="btn btn-secondary btn-sm">
-                ↺ Normalizar
-              </button>
-            </div>
-          </div>
-
-          <!-- Palco Visual do Mapeamento -->
-          <div class="mapping-stage" id="mapping-stage">
-            <div class="mapping-layer">
-              <div class="layer-label">Espaço de Usuário <span class="mono-mini">User-Level Threads (ULT)</span></div>
-              <div id="map-ults" class="nodes-row"></div>
+            <div class="client-mem">
+              <span>Valor lido:</span>
+              <strong id="mem-b" class="mono">—</strong>
             </div>
 
-            <!-- Linhas dinâmicas em SVG conectando ULT -> KLT -->
-            <div class="mapping-connectors" aria-hidden="true">
-              <svg id="map-svg" class="map-svg" viewBox="0 0 800 96" preserveAspectRatio="none"></svg>
-              <span id="map-middle-badge" class="middle-scheduler-badge">Biblioteca de Threads em User-Space</span>
-            </div>
-
-            <div class="mapping-layer mapping-layer-kernel">
-              <div class="layer-label">Espaço do Kernel <span class="mono-mini">Kernel-Level Threads (KLT) &amp; Núcleos</span></div>
-              <div id="map-klts" class="nodes-row"></div>
-            </div>
-          </div>
-
-          <!-- Console explicativo da simulação -->
-          <div id="map-console" class="sim-console" aria-live="polite">
-            <span class="console-tag">EVENTO</span>
-            <p id="map-console-text">
-              Modelo <strong>Muitos-para-Um (N:1)</strong> ativo: 4 threads de usuário compartilham apenas 1 thread do kernel. Clique em <em>"Simular Chamada Bloqueante de E/S na Thread 1"</em> para ver o efeito.
-            </p>
-          </div>
-
-          <!-- Resumo dinâmico do modelo selecionado -->
-          <div class="mapping-summary-grid">
-            <div class="ms-box ms-pro">
-              <h4>Vantagens</h4>
-              <p id="map-pros"></p>
-            </div>
-            <div class="ms-box ms-con">
-              <h4>Desvantagens</h4>
-              <p id="map-cons"></p>
-            </div>
-            <div class="ms-box ms-real">
-              <h4>Exemplos Reais</h4>
-              <p id="map-examples"></p>
-            </div>
+            <ol class="step-list" aria-label="Passos do Cliente B">
+              <li id="b-step-1" class="step-item"><span class="step-dot">1</span> Ler Estoque</li>
+              <li id="b-step-2" class="step-item"><span class="step-dot">2</span> Verificar / Subtrair</li>
+              <li id="b-step-3" class="step-item"><span class="step-dot">3</span> Salvar</li>
+            </ol>
           </div>
         </div>
 
-        <!-- Tabela resumo dos 3 modelos -->
-        <div class="table-card">
-          <div class="table-card-header">
-            <h3>Resumo Comparativo dos Modelos de Mapeamento</h3>
-          </div>
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Modelo</th>
-                  <th scope="col">Bloqueio em E/S</th>
-                  <th scope="col">Uso de Multicore</th>
-                  <th scope="col">Custo / Complexidade</th>
-                  <th scope="col">Exemplos</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Muitos-para-Um (N:1)</th>
-                  <td>Trava o <strong>processo inteiro</strong></td>
-                  <td>Não aproveita (1 núcleo)</td>
-                  <td>Criação/troca muito baratas</td>
-                  <td>GNU Pth, antigas Green Threads</td>
-                </tr>
-                <tr>
-                  <th scope="row">Um-para-Um (1:1)</th>
-                  <td><strong>Isolado</strong> na thread bloqueada</td>
-                  <td>Paralelismo real completo</td>
-                  <td>Maior custo de criação no kernel</td>
-                  <td><strong>Linux (NPTL)</strong>, <strong>Windows</strong>, macOS</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muitos-para-Muitos (M:N)</th>
-                  <td>Escalonador <strong>remapeia</strong> ULTs livres</td>
-                  <td>Paralelismo até N núcleos</td>
-                  <td>Alta complexidade de implementação</td>
-                  <td>Go (goroutines), Erlang, Solaris (antigo)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SEÇÃO 4: CICLO DE VIDA, THREAD POOL E RECURSOS ==================== -->
-      <section id="secao-4" class="content-section" aria-labelledby="sec4-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 04 • Gerência e Boas Práticas</span>
-          <h2 id="sec4-title">Ciclo de Vida, Thread Pool e Recursos Práticos</h2>
-          <p class="section-summary">
-            Threads mantêm interfaces responsivas e escalam servidores. Entenda as transições de estado gerenciadas pelo escalonador e os mecanismos práticos usados em produção.
-          </p>
+        <!-- Narrador de 1 linha (claro e imediato) -->
+        <div id="ticket-narrator" class="narrator-banner" aria-live="polite">
+          Escolha <strong>Rodar SEM Mutex</strong> ou <strong>Rodar COM Mutex</strong> para iniciar a simulação de compra do último ingresso.
         </div>
 
-        <!-- Diagrama Interativo do Ciclo de Vida -->
-        <div class="lab-card" aria-label="Diagrama interativo de estados da thread">
-          <div class="lab-toolbar lab-toolbar-wrap">
-            <div class="lab-title-group">
-              <h3>Estados da Thread (Clique em um estado para inspecionar)</h3>
-              <p class="lab-hint">Observe que uma thread <code>Blocked</code> sempre retorna para <code>Ready</code> antes de voltar a <code>Running</code>.</p>
-            </div>
-            <button id="btn-lifecycle-tour" type="button" class="btn btn-primary btn-sm">
-              ▶ Simular Percurso Completo
-            </button>
-          </div>
-
-          <div class="lifecycle-diagram" role="region" aria-label="Fluxo de estados de uma thread">
-            <div class="lifecycle-main-flow">
-              <button type="button" class="state-node state-new active" data-state="new" aria-pressed="true">
-                <span class="state-en">New</span>
-                <span class="state-pt">Criada</span>
-              </button>
-
-              <span class="flow-arrow" aria-hidden="true">→</span>
-
-              <button type="button" class="state-node state-ready" data-state="ready" aria-pressed="false">
-                <span class="state-en">Ready</span>
-                <span class="state-pt">Pronta</span>
-              </button>
-
-              <span class="flow-arrow flow-arrow-bi" aria-hidden="true" title="Dispatch / Preempção">⇄</span>
-
-              <button type="button" class="state-node state-running" data-state="running" aria-pressed="false">
-                <span class="state-en">Running</span>
-                <span class="state-pt">Executando</span>
-              </button>
-
-              <span class="flow-arrow" aria-hidden="true">→</span>
-
-              <button type="button" class="state-node state-terminated" data-state="terminated" aria-pressed="false">
-                <span class="state-en">Terminated</span>
-                <span class="state-pt">Terminada</span>
-              </button>
-            </div>
-
-            <div class="lifecycle-blocked-branch">
-              <div class="branch-connectors" aria-hidden="true">
-                <span class="branch-hint">↖ Evento concluído (volta para <strong>Ready</strong>)</span>
-                <span class="branch-hint">↙ E/S, <code>mutex</code>, <code>sleep</code> ou <code>join</code></span>
-              </div>
-              <button type="button" class="state-node state-blocked" data-state="blocked" aria-pressed="false">
-                <span class="state-en">Blocked / Waiting</span>
-                <span class="state-pt">Bloqueada</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="lifecycle-detail" class="lifecycle-detail" aria-live="polite">
-            <div class="lifecycle-detail-head">
-              <span id="lc-badge" class="badge badge-primary">Estado: New (Criada)</span>
-              <span id="lc-transition" class="mono-mini">Próximo estado: Ready</span>
-            </div>
-            <p id="lc-desc">
-              A thread acabou de ser instanciada pela aplicação (ex.: <code>std::thread t(fn)</code>). O sistema operacional aloca seu descritor (TCB) e sua pilha privada (Stack), preparando-a para entrar na fila de prontas.
-            </p>
-            <div class="lc-triggers">
-              <strong>Gatilhos típicos:</strong> <span id="lc-triggers">Chamada de criação da thread (<code>pthread_create</code>, <code>std::thread</code>, <code>CreateThread</code>).</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cards Objetivos: Thread Pool, TLS, Cancelamento -->
-        <div class="three-col-cards">
-          <article class="concept-card">
-            <div class="concept-icon icon-blue" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-              </svg>
-            </div>
-            <h3>Thread Pool</h3>
-            <p>
-              Em servidores de alto tráfego, criar uma thread nova para cada requisição esgota a RAM e desperdiça CPU. A <strong>Thread Pool</strong> mantém um número fixo de threads prontas reutilizáveis consumindo tarefas de uma fila.
-            </p>
-            <div class="mini-flow" aria-label="Fluxo de Thread Pool">
-              <span>Fila de Tarefas</span> → <span>Pool (N Workers)</span> → <span>Reuso</span>
-            </div>
-          </article>
-
-          <article class="concept-card">
-            <div class="concept-icon icon-purple" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-            </div>
-            <h3>Thread Local Storage (TLS)</h3>
-            <p>
-              Permite declarar variáveis globais ou estáticas (ex.: <code>thread_local</code> em C++) com uma <strong>cópia independente exclusiva para cada thread</strong> — útil para <code>errno</code>, IDs de transação ou caches locais sem disputa de Mutex.
-            </p>
-            <div class="mini-flow">
-              <code>thread_local int req_id;</code>
-            </div>
-          </article>
-
-          <article class="concept-card">
-            <div class="concept-icon icon-amber" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="15" y1="9" x2="9" y2="15"></line>
-                <line x1="9" y1="9" x2="15" y2="15"></line>
-              </svg>
-            </div>
-            <h3>Cancelamento de Threads</h3>
-            <ul class="compact-list">
-              <li>
-                <strong>Assíncrono:</strong> encerra a thread imediatamente. <em>Risco alto:</em> pode vazar memória ou deixar um Mutex travado para sempre.
-              </li>
-              <li>
-                <strong>Diferido (<em>Deferred</em>):</strong> sinaliza o pedido e encerra apenas em <em>pontos seguros</em> de cancelamento, liberando recursos antes de sair.
-              </li>
+        <details class="clean-details inner-details">
+          <summary>Outros riscos clássicos de sincronização (Deadlock, Starvation, Livelock e Inversão)</summary>
+          <div class="details-body">
+            <ul class="concise-bullets">
+              <li><strong>Deadlock:</strong> duas ou mais threads travam eternamente esperando recursos umas das outras (4 Condições de Coffman).</li>
+              <li><strong>Starvation:</strong> uma thread pronta nunca ganha CPU ou trava por falta de justiça; resolvido com <em>Aging</em>.</li>
+              <li><strong>Livelock:</strong> threads continuam ativas mudando de estado em resposta uma à outra, mas sem progredir trabalho útil.</li>
+              <li><strong>Inversão de Prioridade:</strong> thread de baixa prioridade segura um Mutex exigido por uma de alta; corrigido com <em>Herança de Prioridade</em> (caso Mars Pathfinder).</li>
             </ul>
-          </article>
-        </div>
-      </section>
+          </div>
+        </details>
+      </div>
 
-      <!-- ==================== SEÇÃO 5: SINCRONIZAÇÃO, RISCOS E LEI DE AMDAHL ==================== -->
-      <section id="secao-5" class="content-section" aria-labelledby="sec5-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 05 • Exclusão Mútua e Desempenho</span>
-          <h2 id="sec5-title">Sincronização, Riscos e Lei de Amdahl</h2>
-          <p class="section-summary">
-            Compartilhar memória exige coordenação. Sem exclusão mútua nascem <strong>condições de corrida</strong>; com uso incorreto de travas surgem impasses; e mesmo com dezenas de núcleos, a parte sequencial limita o ganho de desempenho.
-          </p>
-        </div>
+      <!-- ===== SIMULADOR B: CONCORRÊNCIA (1 NÚCLEO) VS. PARALELISMO (3 NÚCLEOS) ===== -->
+      <div id="panel-cpu" class="card sim-panel hidden" role="tabpanel" aria-labelledby="tab-cpu">
+        <p class="action-hint">
+          Escolha <strong>1 Núcleo</strong> ou <strong>3 Núcleos</strong>, clique em <strong>Iniciar</strong> e compare o cronômetro final.
+        </p>
 
-        <!-- 5.1 Mini-Simulador Race Condition vs Mutex -->
-        <div class="lab-card" aria-label="Simulador de Condição de Corrida versus Mutex">
-          <div class="lab-toolbar lab-toolbar-wrap">
-            <div class="lab-title-group">
-              <h3>Simulador: Condição de Corrida vs. Mutex</h3>
-              <p class="lab-hint">Duas threads incrementam <code>saldo = saldo + 1</code> <strong>5 vezes cada</strong> (resultado esperado: <code>10</code>). Cada incremento executa <code>READ → ADD → WRITE</code>.</p>
-            </div>
-
-            <div class="segmented-control" role="radiogroup" aria-label="Modo de proteção da região crítica">
-              <button type="button" class="seg-btn active" data-mutex-mode="unsafe" role="radio" aria-checked="true">
-                ⚠ Sem Mutex
-              </button>
-              <button type="button" class="seg-btn" data-mutex-mode="safe" role="radio" aria-checked="false">
-                🔒 Com Mutex
-              </button>
-            </div>
+        <div class="controls-bar">
+          <div class="mode-switch" role="radiogroup" aria-label="Quantidade de núcleos da CPU">
+            <button type="button" class="mode-btn active" role="radio" aria-checked="true" data-cores="1">1 Núcleo (Concorrência)</button>
+            <button type="button" class="mode-btn" role="radio" aria-checked="false" data-cores="3">3 Núcleos (Paralelismo)</button>
           </div>
 
-          <div class="mutex-controls-bar">
-            <button id="btn-mutex-run" type="button" class="btn btn-primary btn-sm">▶ Executar Simulação</button>
-            <button id="btn-mutex-step" type="button" class="btn btn-secondary btn-sm">⏭ Próximo Passo</button>
-            <button id="btn-mutex-reset" type="button" class="btn btn-ghost btn-sm">↺ Resetar</button>
-          </div>
-
-          <div class="mutex-arena">
-            <!-- Memória compartilhada + Lock -->
-            <div class="shared-vault">
-              <div class="vault-card">
-                <span class="vault-label">Memória Compartilhada</span>
-                <div class="vault-value-row">
-                  <code>int saldo =</code>
-                  <strong id="mutex-saldo-val" class="vault-number">0</strong>
-                </div>
-                <span class="vault-expected">Esperado ao final: <strong>10</strong></span>
-              </div>
-
-              <div id="mutex-lock-card" class="lock-card lock-disabled">
-                <span class="vault-label">Trava (<code>std::mutex</code>)</span>
-                <strong id="mutex-lock-status">DESATIVADO</strong>
-                <small id="mutex-lock-owner">Região crítica desprotegida</small>
-              </div>
-            </div>
-
-            <!-- Threads A e B -->
-            <div class="mutex-threads-grid">
-              <div id="mt-card-a" class="mt-card">
-                <div class="mt-header">
-                  <strong>Thread A</strong>
-                  <span id="mt-ops-a" class="mono-mini">0 / 5 ops</span>
-                </div>
-                <div class="mt-state-row">
-                  <span>Estado:</span>
-                  <span id="mt-state-a" class="status-pill pill-idle">Pronta</span>
-                </div>
-                <div class="mt-reg-row">
-                  <span>Registrador local <code>reg_A</code>:</span>
-                  <strong id="mt-reg-a" class="mono">—</strong>
-                </div>
-                <div id="mt-instr-a" class="mt-instr">Aguardando execução</div>
-              </div>
-
-              <div id="mt-card-b" class="mt-card">
-                <div class="mt-header">
-                  <strong>Thread B</strong>
-                  <span id="mt-ops-b" class="mono-mini">0 / 5 ops</span>
-                </div>
-                <div class="mt-state-row">
-                  <span>Estado:</span>
-                  <span id="mt-state-b" class="status-pill pill-idle">Pronta</span>
-                </div>
-                <div class="mt-reg-row">
-                  <span>Registrador local <code>reg_B</code>:</span>
-                  <strong id="mt-reg-b" class="mono">—</strong>
-                </div>
-                <div id="mt-instr-b" class="mt-instr">Aguardando execução</div>
-              </div>
-            </div>
-
-            <!-- Resultado e Log de Execução -->
-            <div id="mutex-verdict" class="verdict-banner hidden" aria-live="polite"></div>
-
-            <div class="trace-box">
-              <div class="trace-header">
-                <span>Registro de Execução (Trace da CPU)</span>
-                <span id="mutex-step-counter" class="mono-mini">Passo 0</span>
-              </div>
-              <ol id="mutex-log" class="trace-log" aria-live="polite">
-                <li class="log-muted">Clique em <strong>Executar Simulação</strong> ou <strong>Próximo Passo</strong> para observar a intercalação de instruções.</li>
-              </ol>
-            </div>
-          </div>
-
-          <p class="lab-footnote">
-            <strong>Outros mecanismos de sincronização:</strong> além de <strong>Mutexes</strong>, sistemas usam <strong>Semáforos</strong> (contagem/sinalização), <strong>Monitores</strong> (exclusão + variáveis de condição), <strong>Spinlocks</strong> (espera ocupada para travas muito curtas) e instruções atômicas de hardware (<code>Test-and-Set</code>, <code>Compare-and-Swap</code>) para algoritmos <em>Lock-Free</em>.
-          </p>
-        </div>
-
-        <!-- 5.2 Riscos Clássicos de Concorrência -->
-        <div class="subsection-heading">
-          <h3>Riscos Clássicos de Concorrência</h3>
-          <p>Quatro anomalias recorrentes quando travas e prioridades são mal gerenciadas:</p>
-        </div>
-
-        <div class="four-col-cards">
-          <article class="risk-card risk-danger">
-            <div class="risk-tag">Impasse Total</div>
-            <h4>Deadlock</h4>
-            <p>
-              Duas ou mais threads ficam bloqueadas eternamente esperando recursos retidos umas pelas outras. Exige as <strong>4 Condições de Coffman</strong>: exclusão mútua, posse e espera, não preempção e espera circular.
-            </p>
-            <span class="risk-example">Clássico: Jantar dos Filósofos</span>
-          </article>
-
-          <article class="risk-card risk-amber">
-            <div class="risk-tag">Inanição</div>
-            <h4>Starvation</h4>
-            <p>
-              Uma thread pronta para rodar nunca recebe CPU ou acesso à trava porque threads de maior prioridade furam a fila continuamente. Mitigação clássica: <strong>Aging</strong> (envelhecimento gradual da prioridade).
-            </p>
-            <span class="risk-example">Clássico: Leitores-Escritores sem justiça</span>
-          </article>
-
-          <article class="risk-card risk-purple">
-            <div class="risk-tag">Sem Progresso</div>
-            <h4>Livelock</h4>
-            <p>
-              Diferente do deadlock, as threads <strong>não estão bloqueadas</strong>: mudam de estado continuamente em resposta umas às outras (cedendo e tentando de novo), mas nenhuma consegue concluir trabalho útil.
-            </p>
-            <span class="risk-example">Analogia: duas pessoas desviando para o mesmo lado</span>
-          </article>
-
-          <article class="risk-card risk-blue">
-            <div class="risk-tag">Escalonamento</div>
-            <h4>Inversão de Prioridade</h4>
-            <p>
-              Thread de <strong>baixa</strong> prioridade retém um Mutex necessário por uma de <strong>alta</strong>, enquanto uma de <strong>média</strong> prioridade toma a CPU. Solução: <strong>Herança de Prioridade</strong> (<em>Priority Inheritance</em>).
-            </p>
-            <span class="risk-example">Caso real: sonda Mars Pathfinder (1997)</span>
-          </article>
-        </div>
-
-        <!-- 5.3 Calculadora Interativa da Lei de Amdahl -->
-        <div class="lab-card amdahl-card" aria-label="Calculadora interativa da Lei de Amdahl">
-          <div class="lab-toolbar lab-toolbar-wrap">
-            <div class="lab-title-group">
-              <h3>Calculadora Interativa — Lei de Amdahl</h3>
-              <p class="lab-hint">Ajuste a fração paralelizável (<strong>p</strong>) e o número de núcleos (<strong>N</strong>) para ver por que adicionar núcleos não acelera o código infinitamente.</p>
-            </div>
-            <div class="formula-pill" aria-label="Fórmula da Lei de Amdahl: S igual a 1 dividido por 1 menos p mais p sobre N">
-              S(N) = 1 / [ (1 − p) + (p / N) ]
-            </div>
-          </div>
-
-          <div class="amdahl-layout">
-            <!-- Controles -->
-            <div class="amdahl-controls">
-              <div class="slider-group">
-                <div class="slider-head">
-                  <label for="slider-p">Fração Paralelizável (<strong>p</strong>)</label>
-                  <output id="output-p" for="slider-p" class="mono-output">80%</output>
-                </div>
-                <input id="slider-p" type="range" min="0" max="100" step="1" value="80" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
-                <div class="slider-submeta">
-                  <span>Parte sequencial (1 − p): <strong id="output-seq" class="mono">20%</strong></span>
-                  <div class="preset-row" aria-label="Valores rápidos para p">
-                    <button type="button" class="preset-btn" data-p="50">50%</button>
-                    <button type="button" class="preset-btn" data-p="75">75%</button>
-                    <button type="button" class="preset-btn active" data-p="80">80%</button>
-                    <button type="button" class="preset-btn" data-p="90">90%</button>
-                    <button type="button" class="preset-btn" data-p="95">95%</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="slider-group">
-                <div class="slider-head">
-                  <label for="slider-n">Número de Núcleos (<strong>N</strong>)</label>
-                  <output id="output-n" for="slider-n" class="mono-output">8 núcleos</output>
-                </div>
-                <input id="slider-n" type="range" min="1" max="64" step="1" value="8" aria-valuemin="1" aria-valuemax="64" aria-valuenow="8">
-                <div class="slider-ticks" aria-hidden="true">
-                  <span>1</span><span>8</span><span>16</span><span>32</span><span>48</span><span>64</span>
-                </div>
-              </div>
-
-              <!-- Decomposição visual do tempo de execução -->
-              <div class="time-breakdown">
-                <span class="tb-title">Tempo Relativo de Execução (1 núcleo = 100%)</span>
-                <div class="tb-bar-wrap" aria-label="Composição do tempo sequencial e paralelo">
-                  <div id="tb-seq-bar" class="tb-seq" style="width: 20%"><span>Seq 20%</span></div>
-                  <div id="tb-par-bar" class="tb-par" style="width: 10%"><span>Par 10%</span></div>
-                  <div id="tb-saved-bar" class="tb-saved" style="width: 70%"><span>Economizado</span></div>
-                </div>
-                <small id="tb-summary" class="tb-summary">Tempo cai de 100% para <strong>30.0%</strong> (ganho de <strong>3.33×</strong>).</small>
-              </div>
-            </div>
-
-            <!-- Resultados KPI + Gráfico de Barras -->
-            <div class="amdahl-results">
-              <div class="kpi-grid">
-                <div class="kpi-box kpi-primary">
-                  <span>Speedup Atual S(N)</span>
-                  <strong id="amdahl-speedup" class="mono">3.33×</strong>
-                </div>
-                <div class="kpi-box">
-                  <span>Teto Teórico (N → ∞)</span>
-                  <strong id="amdahl-limit" class="mono">5.00×</strong>
-                </div>
-                <div class="kpi-box">
-                  <span>Eficiência (S / N)</span>
-                  <strong id="amdahl-efficiency" class="mono">41.7%</strong>
-                </div>
-                <div class="kpi-box">
-                  <span>Lei de Gustafson</span>
-                  <strong id="gustafson-speedup" class="mono">6.60×</strong>
-                </div>
-              </div>
-
-              <div class="chart-card">
-                <div class="chart-head">
-                  <h4>Speedup por Número de Núcleos (Escala de Amdahl)</h4>
-                  <span id="chart-ceiling-note" class="mono-mini">Teto: 5.00×</span>
-                </div>
-                <div id="amdahl-chart" class="amdahl-chart" role="img" aria-label="Gráfico de barras do speedup da Lei de Amdahl conforme o número de núcleos aumenta"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Nota comparativa: Amdahl vs Gustafson -->
-          <div class="callout-info">
-            <strong>Lei de Amdahl vs. Lei de Gustafson:</strong>
-            A <strong>Lei de Amdahl</strong> assume um <em>tamanho de problema fixo</em>, provando que o gargalo sequencial <code>(1 − p)</code> impõe um teto rígido de aceleração <code>1 / (1 − p)</code>. Já a <strong>Lei de Gustafson</strong> (<code>S = (1 − p) + p · N</code>) pondera que, na prática, ao dispormos de mais núcleos costumamos <em>aumentar o tamanho do problema</em> resolvido no mesmo tempo (ex.: maior resolução ou mais dados), aproveitando o paralelismo de forma muito mais escalável.
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SEÇÃO 6: CÓDIGO PRÁTICO EM C++ ==================== -->
-      <section id="secao-6" class="content-section" aria-labelledby="sec6-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 06 • Implementação Real</span>
-          <h2 id="sec6-title">Código Prático Comentado (C++ / <code>std::thread</code> e <code>std::mutex</code>)</h2>
-          <p class="section-summary">
-            Exemplo completo em C++11+ demonstrando duas threads incrementando a variável global <code>saldo</code> com proteção segura via <code>std::lock_guard&lt;std::mutex&gt;</code> (padrão RAII).
-          </p>
-        </div>
-
-        <div class="code-card">
-          <div class="code-toolbar">
-            <div class="code-file-info">
-              <span class="lang-pill">C++17</span>
-              <span class="mono-mini">multithreading_mutex.cpp</span>
-              <span class="compile-hint">Compilar: <code>g++ -std=c++17 -pthread multithreading_mutex.cpp -o app</code></span>
-            </div>
-            <button id="btn-copy-code" type="button" class="btn btn-secondary btn-sm" aria-label="Copiar código C++ para a área de transferência">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span id="copy-code-label">Copiar Código</span>
-            </button>
-          </div>
-
-          <div class="code-scroll" tabindex="0" aria-label="Código C++ de threads com mutex">
-            <pre class="code-block"><code><span class="ln">01</span><span class="tok-pp">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
-<span class="ln">02</span><span class="tok-pp">#include</span> <span class="tok-str">&lt;thread&gt;</span>
-<span class="ln">03</span><span class="tok-pp">#include</span> <span class="tok-str">&lt;mutex&gt;</span>
-<span class="ln">04</span>
-<span class="ln">05</span><span class="tok-com">// Variável global compartilhada no espaço de endereçamento do processo</span>
-<span class="ln">06</span><span class="tok-type">int</span> saldo = <span class="tok-num">0</span>;
-<span class="ln">07</span>
-<span class="ln">08</span><span class="tok-com">// Mutex que garante exclusão mútua ao acessar a região crítica</span>
-<span class="ln">09</span>std::<span class="tok-type">mutex</span> trava;
-<span class="ln">10</span>
-<span class="ln">11</span><span class="tok-type">void</span> <span class="tok-fn">depositar</span>(<span class="tok-type">int</span> id, <span class="tok-type">int</span> vezes) {
-<span class="ln">12</span>    <span class="tok-kw">for</span> (<span class="tok-type">int</span> i = <span class="tok-num">0</span>; i &lt; vezes; ++i) {
-<span class="ln">13</span>        <span class="tok-com">// RAII: adquire o mutex aqui e libera automaticamente ao sair do bloco { }</span>
-<span class="ln">14</span>        std::<span class="tok-type">lock_guard</span>&lt;std::<span class="tok-type">mutex</span>&gt; <span class="tok-fn">lock</span>(trava);
-<span class="ln">15</span>        saldo = saldo + <span class="tok-num">1</span>; <span class="tok-com">// Região crítica protegida contra Race Condition</span>
-<span class="ln">16</span>    }
-<span class="ln">17</span>    <span class="tok-com">// Trava separada para evitar intercalação de saída no std::cout</span>
-<span class="ln">18</span>    std::<span class="tok-type">lock_guard</span>&lt;std::<span class="tok-type">mutex</span>&gt; <span class="tok-fn">logLock</span>(trava);
-<span class="ln">19</span>    std::cout &lt;&lt; <span class="tok-str">"Thread "</span> &lt;&lt; id &lt;&lt; <span class="tok-str">" terminou.\n"</span>;
-<span class="ln">20</span>}
-<span class="ln">21</span>
-<span class="ln">22</span><span class="tok-type">int</span> <span class="tok-fn">main</span>() {
-<span class="ln">23</span>    <span class="tok-com">// Cria e inicia duas threads concorrentes (modelo 1:1 no Linux/Windows)</span>
-<span class="ln">24</span>    std::<span class="tok-type">thread</span> <span class="tok-fn">t1</span>(depositar, <span class="tok-num">1</span>, <span class="tok-num">10000</span>);
-<span class="ln">25</span>    std::<span class="tok-type">thread</span> <span class="tok-fn">t2</span>(depositar, <span class="tok-num">2</span>, <span class="tok-num">10000</span>);
-<span class="ln">26</span>
-<span class="ln">27</span>    <span class="tok-com">// Barreira: aguarda ambas terminarem antes de encerrar a main()</span>
-<span class="ln">28</span>    t1.<span class="tok-fn">join</span>();
-<span class="ln">29</span>    t2.<span class="tok-fn">join</span>();
-<span class="ln">30</span>
-<span class="ln">31</span>    <span class="tok-com">// Com o mutex, o resultado determinístico é sempre exatamente 20000</span>
-<span class="ln">32</span>    std::cout &lt;&lt; <span class="tok-str">"Saldo final: "</span> &lt;&lt; saldo &lt;&lt; <span class="tok-str">'\n'</span>;
-<span class="ln">33</span>    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
-<span class="ln">34</span>}</code></pre>
+          <div class="controls-secondary">
+            <button id="btn-race-play" type="button" class="btn btn-primary btn-sm">▶ Iniciar</button>
+            <button id="btn-race-reset" type="button" class="btn btn-subtle btn-sm">Reiniciar</button>
           </div>
         </div>
 
-        <div class="three-col-cards code-notes-grid">
-          <div class="mini-note-card">
-            <h4><code>std::lock_guard</code> (RAII)</h4>
-            <p>Mais seguro que chamar <code>lock()</code> e <code>unlock()</code> manualmente: mesmo que ocorra uma exceção ou <code>return</code> antecipado, o destrutor libera o mutex e evita deadlock.</p>
+        <!-- Cronômetro + Comparativo -->
+        <div class="race-scoreboard">
+          <div class="clock-box">
+            <span>Cronômetro</span>
+            <strong id="race-timer" class="mono">0.0s</strong>
           </div>
-          <div class="mini-note-card">
-            <h4><code>t1.join()</code> e <code>t2.join()</code></h4>
-            <p>Bloqueia a thread principal até que <code>t1</code> e <code>t2</code> cheguem ao estado <code>Terminated</code>. Esquecer <code>join()</code> ou <code>detach()</code> dispara <code>std::terminate()</code> em C++.</p>
-          </div>
-          <div class="mini-note-card">
-            <h4>Variáveis Locais vs. Globais</h4>
-            <p><code>i</code>, <code>id</code> e <code>vezes</code> residem na <strong>Stack privada</strong> de cada thread; já <code>saldo</code> e <code>trava</code> ficam no segmento de <strong>Dados Globais</strong> compartilhado.</p>
+          <div class="race-summary-pills">
+            <span id="race-mode-desc" class="status-badge badge-neutral">1 tarefa por vez (intercalação)</span>
+            <span id="record-1core" class="record-pill hidden">1 Núcleo: <strong>6.0s</strong></span>
+            <span id="record-3core" class="record-pill hidden">3 Núcleos: <strong>2.0s</strong></span>
           </div>
         </div>
-      </section>
 
-      <!-- ==================== SEÇÃO 7: QUIZ RELÂMPAGO ==================== -->
-      <section id="secao-7" class="content-section" aria-labelledby="sec7-title">
-        <div class="section-header">
-          <span class="section-kicker">Seção 07 • Verificação de Aprendizado</span>
-          <h2 id="sec7-title">Quiz Relâmpago (Estilo Prova / ENADE / POSCOMP)</h2>
-          <p class="section-summary">
-            Teste seus conhecimentos com 5 questões objetivas comentadas. Receba feedback imediato a cada resposta e acompanhe sua pontuação final.
-          </p>
-        </div>
-
-        <div class="lab-card quiz-card" aria-label="Quiz interativo com 5 questões">
-          <div class="quiz-topbar">
-            <div class="quiz-meta">
-              <span id="quiz-progress-text" class="badge badge-primary">0 de 5 respondidas</span>
-              <span id="quiz-score-text" class="badge badge-neutral">Pontuação: 0 / 5</span>
+        <!-- Pista de corrida limpa (3 tarefas) -->
+        <div class="race-tracks">
+          <div id="lane-1" class="race-lane">
+            <div class="lane-meta">
+              <div class="lane-title">
+                <span class="lane-dot dot-t1"></span>
+                <strong>T1 • Interface</strong>
+              </div>
+              <span id="lane-state-1" class="lane-state">Pronta</span>
             </div>
-            <button id="btn-quiz-reset" type="button" class="btn btn-secondary btn-sm">
-              ↺ Refazer Quiz
-            </button>
-          </div>
-
-          <div id="quiz-container" class="quiz-list"></div>
-
-          <div id="quiz-summary" class="quiz-summary hidden" aria-live="polite">
-            <div class="quiz-summary-inner">
-              <div class="quiz-score-circle">
-                <strong id="quiz-final-score">0/5</strong>
-                <span id="quiz-final-pct">0%</span>
-              </div>
-              <div class="quiz-summary-copy">
-                <h3 id="quiz-final-title">Resultado Final</h3>
-                <p id="quiz-final-msg"></p>
-              </div>
-              <button id="btn-quiz-retry" type="button" class="btn btn-primary">Refazer Quiz</button>
+            <div class="lane-bar-row">
+              <div class="lane-rail"><div id="lane-fill-1" class="lane-fill fill-t1"></div></div>
+              <span id="lane-pct-1" class="lane-pct mono">0%</span>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- ==================== RODAPÉ ==================== -->
-      <footer class="site-footer" role="contentinfo">
-        <div class="footer-inner">
-          <div class="footer-credits">
-            <strong>Trabalho 2 — Sistemas Operacionais II (Sistemas Multithreading)</strong>
-            <p>
-              IFSul — Câmpus Passo Fundo • Portfólio acadêmico em HTML, CSS e JavaScript puros projetado sob os critérios <strong>C.L.A.R.O.</strong> (Corretude, Legibilidade, Acessibilidade, Rapidez e Objetividade).
-            </p>
+          <div id="lane-2" class="race-lane">
+            <div class="lane-meta">
+              <div class="lane-title">
+                <span class="lane-dot dot-t2"></span>
+                <strong>T2 • Cálculo</strong>
+              </div>
+              <span id="lane-state-2" class="lane-state">Pronta</span>
+            </div>
+            <div class="lane-bar-row">
+              <div class="lane-rail"><div id="lane-fill-2" class="lane-fill fill-t2"></div></div>
+              <span id="lane-pct-2" class="lane-pct mono">0%</span>
+            </div>
           </div>
-          <div class="footer-actions">
-            <a href="../index.html" class="btn btn-ghost btn-sm">🕹️ Arcade Parte 2</a>
-            <a href="#topo" id="btn-back-top" class="btn btn-secondary btn-sm">↑ Voltar ao Topo</a>
+
+          <div id="lane-3" class="race-lane">
+            <div class="lane-meta">
+              <div class="lane-title">
+                <span class="lane-dot dot-t3"></span>
+                <strong>T3 • Exportação</strong>
+              </div>
+              <span id="lane-state-3" class="lane-state">Pronta</span>
+            </div>
+            <div class="lane-bar-row">
+              <div class="lane-rail"><div id="lane-fill-3" class="lane-fill fill-t3"></div></div>
+              <span id="lane-pct-3" class="lane-pct mono">0%</span>
+            </div>
           </div>
         </div>
-      </footer>
-    </main>
-  </div>
+
+        <!-- Linha do tempo compacta -->
+        <div class="mini-gantt">
+          <span class="mini-gantt-label">Ordem na CPU:</span>
+          <div id="race-timeline" class="mini-gantt-track" aria-label="Histórico visual de fatias de CPU"></div>
+        </div>
+
+        <div id="race-narrator" class="narrator-banner" aria-live="polite">
+          Em <strong>1 Núcleo</strong>, a CPU alterna rapidamente entre T1, T2 e T3 (concorrência). Teste os dois modos para comparar o tempo total!
+        </div>
+      </div>
+
+      <!-- ===== SIMULADOR C: MODELOS N:1 VS. 1:1 COM BLOQUEIO DE E/S ===== -->
+      <div id="panel-map" class="card sim-panel hidden" role="tabpanel" aria-labelledby="tab-map">
+        <p class="action-hint">
+          Escolha <strong>N:1</strong> ou <strong>1:1</strong> e clique no botão para simular a Thread 1 aguardando leitura de disco (E/S).
+        </p>
+
+        <div class="controls-bar">
+          <div class="mode-switch" role="radiogroup" aria-label="Modelo de mapeamento de threads">
+            <button type="button" class="mode-btn active" role="radio" aria-checked="true" data-map="n1">Muitos-para-Um (N:1)</button>
+            <button type="button" class="mode-btn" role="radio" aria-checked="false" data-map="11">Um-para-Um (1:1)</button>
+          </div>
+
+          <div class="controls-secondary">
+            <button id="btn-io-sim" type="button" class="btn btn-danger-soft">Simular Thread 1 esperando disco (E/S)</button>
+          </div>
+        </div>
+
+        <!-- Diagrama limpo de nós grandes + linhas SVG -->
+        <div class="map-diagram">
+          <div class="map-row-wrap">
+            <span class="map-row-label">Threads de Usuário (App)</span>
+            <div id="map-user-row" class="map-nodes"></div>
+          </div>
+
+          <div class="map-lines-wrap" aria-hidden="true">
+            <svg id="map-svg" class="map-svg" viewBox="0 0 760 88" preserveAspectRatio="none"></svg>
+          </div>
+
+          <div class="map-row-wrap">
+            <span class="map-row-label">Threads do Kernel (SO)</span>
+            <div id="map-kernel-row" class="map-nodes"></div>
+          </div>
+        </div>
+
+        <div id="map-narrator" class="narrator-banner" aria-live="polite">
+          No modelo <strong>N:1</strong>, as 3 threads do programa dividem uma única thread no kernel. Clique no botão acima para testar o bloqueio de disco.
+        </div>
+
+        <details class="clean-details inner-details">
+          <summary>E o modelo Muitos-para-Muitos (M:N)?</summary>
+          <div class="details-body">
+            <ul class="concise-bullets">
+              <li><strong>Como funciona:</strong> multiplexa <em>M</em> threads de usuário sobre <em>N</em> threads de kernel (ex.: <strong>Go goroutines</strong> e <strong>Erlang</strong>).</li>
+              <li><strong>Vantagem e custo:</strong> quando uma thread bloqueia em E/S, o escalonador remapeia as outras para KLTs livres — mas sua implementação é bem mais complexa que o <strong>1:1</strong> (padrão no Linux e Windows).</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LEI DE AMDAHL (COMPACTA E LIMPA) ==================== -->
+    <section id="amdahl" class="section" aria-labelledby="sec-amdahl">
+      <div class="section-head">
+        <span class="step-label">03 • Limite de Desempenho</span>
+        <h2 id="sec-amdahl">Lei de Amdahl</h2>
+        <p class="section-lead">
+          Adicionar núcleos não acelera o código infinitamente: a parte sequencial define o teto máximo de ganho.
+        </p>
+      </div>
+
+      <div class="card">
+        <p class="action-hint">Arraste os controles para ajustar a parte paralelizável (<strong>p</strong>) e o número de núcleos (<strong>N</strong>).</p>
+
+        <div class="amdahl-grid">
+          <div class="amdahl-sliders">
+            <div class="slider-field">
+              <div class="slider-top">
+                <label for="slider-p">Parte paralelizável (<strong>p</strong>)</label>
+                <output id="val-p" for="slider-p" class="mono">80%</output>
+              </div>
+              <input id="slider-p" type="range" min="0" max="100" step="5" value="80">
+              <span class="slider-hint">Parte sequencial fixa: <strong id="val-seq" class="mono">20%</strong></span>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-top">
+                <label for="slider-n">Número de núcleos (<strong>N</strong>)</label>
+                <output id="val-n" for="slider-n" class="mono">4 núcleos</output>
+              </div>
+              <input id="slider-n" type="range" min="1" max="64" step="1" value="4">
+              <span class="slider-hint">Escala de 1 até 64 núcleos</span>
+            </div>
+          </div>
+
+          <div class="amdahl-output">
+            <div class="amdahl-kpi">
+              <span>Speedup atual</span>
+              <strong id="amdahl-speedup" class="mono">2.50×</strong>
+              <small>Teto teórico (N → ∞): <strong id="amdahl-ceiling" class="mono">5.00×</strong></small>
+            </div>
+
+            <div class="amdahl-bars" aria-label="Comparação visual de speedup">
+              <div class="abar-row">
+                <span>1 núcleo</span>
+                <div class="abar-track"><div id="abar-base" class="abar-fill abar-muted"></div></div>
+                <strong class="mono">1.00×</strong>
+              </div>
+              <div class="abar-row">
+                <span id="abar-n-label">4 núcleos</span>
+                <div class="abar-track"><div id="abar-curr" class="abar-fill abar-primary"></div></div>
+                <strong id="abar-curr-val" class="mono">2.50×</strong>
+              </div>
+              <div class="abar-row">
+                <span>Teto máx.</span>
+                <div class="abar-track"><div id="abar-max" class="abar-fill abar-limit"></div></div>
+                <strong id="abar-max-val" class="mono">5.00×</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="clean-details inner-details">
+          <summary>Ver fórmula da Lei de Amdahl e comparação com a Lei de Gustafson</summary>
+          <div class="details-body">
+            <ul class="concise-bullets">
+              <li><strong>Fórmula de Amdahl:</strong> <code>S(N) = 1 / ((1 − p) + p / N)</code> — assume um problema de tamanho fixo, por isso o teto é <code>1 / (1 − p)</code>.</li>
+              <li><strong>Lei de Gustafson:</strong> <code>S = (1 − p) + p · N</code> — pondera que, com mais núcleos, aumentamos o tamanho do problema tratado no mesmo tempo (com seus ajustes atuais: <strong id="gustafson-val" class="mono">3.40×</strong>).</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CÓDIGO PRÁTICO EM C++ ==================== -->
+    <section id="codigo" class="section" aria-labelledby="sec-codigo">
+      <div class="section-head">
+        <span class="step-label">04 • Na Prática</span>
+        <h2 id="sec-codigo">Código Comentado em C++</h2>
+        <p class="section-lead">
+          Duas threads alteram a variável global <code>saldo</code> com segurança usando <code>std::lock_guard&lt;std::mutex&gt;</code>.
+        </p>
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-filename mono">mutex_exemplo.cpp</span>
+          <button id="btn-copy" type="button" class="btn btn-subtle btn-sm">Copiar código</button>
+        </div>
+
+        <div class="code-scroll" tabindex="0" aria-label="Código C++ de threads com mutex">
+          <pre class="code-pre"><code><span class="tk-pp">#include</span> <span class="tk-str">&lt;iostream&gt;</span>
+<span class="tk-pp">#include</span> <span class="tk-str">&lt;thread&gt;</span>
+<span class="tk-pp">#include</span> <span class="tk-str">&lt;mutex&gt;</span>
+
+<span class="tk-tp">int</span> saldo = <span class="tk-nm">0</span>;         <span class="tk-cm">// Recurso compartilhado entre as threads</span>
+std::<span class="tk-tp">mutex</span> trava;      <span class="tk-cm">// Cadeado (Mutex) para a região crítica</span>
+
+<span class="tk-tp">void</span> <span class="tk-fn">depositar</span>(<span class="tk-tp">int</span> vezes) {
+    <span class="tk-kw">for</span> (<span class="tk-tp">int</span> i = <span class="tk-nm">0</span>; i &lt; vezes; ++i) {
+        <span class="tk-cm">// Fecha o cadeado aqui e abre automaticamente ao sair do { }</span>
+        std::<span class="tk-tp">lock_guard</span>&lt;std::<span class="tk-tp">mutex</span>&gt; <span class="tk-fn">lock</span>(trava);
+        saldo = saldo + <span class="tk-nm">1</span>;
+    }
+}
+
+<span class="tk-tp">int</span> <span class="tk-fn">main</span>() {
+    std::<span class="tk-tp">thread</span> <span class="tk-fn">t1</span>(depositar, <span class="tk-nm">10000</span>);
+    std::<span class="tk-tp">thread</span> <span class="tk-fn">t2</span>(depositar, <span class="tk-nm">10000</span>);
+
+    t1.<span class="tk-fn">join</span>();  <span class="tk-cm">// Aguarda T1 terminar</span>
+    t2.<span class="tk-fn">join</span>();  <span class="tk-cm">// Aguarda T2 terminar</span>
+
+    <span class="tk-cm">// Resultado sempre exato: 20000</span>
+    std::cout &lt;&lt; <span class="tk-str">"Saldo final: "</span> &lt;&lt; saldo &lt;&lt; <span class="tk-str">'\n'</span>;
+    <span class="tk-kw">return</span> <span class="tk-nm">0</span>;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. QUIZ RELÂMPAGO (1 PERGUNTA POR VEZ) ==================== -->
+    <section id="quiz" class="section" aria-labelledby="sec-quiz">
+      <div class="section-head">
+        <span class="step-label">05 • Fixação</span>
+        <h2 id="sec-quiz">Quiz Relâmpago</h2>
+        <p class="section-lead">
+          5 questões rápidas estilo prova (ENADE / POSCOMP), uma de cada vez com explicação imediata.
+        </p>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="quiz-head">
+          <div class="quiz-progress-meta">
+            <span id="quiz-step-label" class="mono">Questão 1 de 5</span>
+            <span id="quiz-score-label" class="mono">Acertos: 0</span>
+          </div>
+          <div class="quiz-bar-track" aria-hidden="true">
+            <div id="quiz-bar-fill" class="quiz-bar-fill" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <!-- Tela da pergunta atual -->
+        <div id="quiz-active-view">
+          <p id="quiz-topic" class="quiz-topic"></p>
+          <h3 id="quiz-question" class="quiz-question"></h3>
+          <div id="quiz-options" class="quiz-options" role="group" aria-label="Alternativas da questão"></div>
+          <div id="quiz-feedback" class="quiz-feedback hidden" aria-live="polite"></div>
+
+          <div class="quiz-footer">
+            <button id="btn-quiz-next" type="button" class="btn btn-primary hidden">Próxima questão →</button>
+          </div>
+        </div>
+
+        <!-- Tela de resultado final -->
+        <div id="quiz-result-view" class="quiz-result hidden" aria-live="polite">
+          <div class="result-score mono" id="result-score">0 / 5</div>
+          <h3 id="result-title">Quiz concluído!</h3>
+          <p id="result-desc"></p>
+          <button id="btn-quiz-restart" type="button" class="btn btn-primary">Refazer Quiz</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>Trabalho 2 — Sistemas Operacionais II</strong> • IFSul Câmpus Passo Fundo</p>
+      <div class="footer-links">
+        <a href="../index.html">Jogos da Parte 2</a>
+        <a href="../Aula_6/Sistemas%20Multithreading.pdf" target="_blank" rel="noopener noreferrer">PDF Aula 6</a>
+        <a href="#topo">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="js/app.js"></script>
 </body>
