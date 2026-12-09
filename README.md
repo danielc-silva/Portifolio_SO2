@@ -33,6 +33,11 @@ Conteúdos avançados da segunda etapa da disciplina, com materiais em PDF e o j
 | **Aula 8** | SOs de Rede (SOR) e Distribuídos (SOD) | Sistemas fracamente acoplados, autonomia vs. imagem única, transparências (acesso, localização, migração, concorrência e falhas), **Middleware**, **DFS/NFS** (*stateless*), DSM e Microkernel. | [Abrir PDF](Parte_2/Aula_8/SOs%20de%20Rede%20e%20Distribu%C3%ADdos.pdf) |
 | **Aula 9** | SOs de Tempo Real (RTOS) | **Hard vs. Soft Real-Time**, deadlines, latência de interrupção e despacho, inversão e herança de prioridade (*Mars Pathfinder*), teste `Soma(Ci / Pi) <= 1`, controle de admissão, **RMS** e **EDF**. | [Abrir PDF](Parte_2/Aula_9/SOs%20de%20Tempo%20Real%20%28RTOS%29.pdf) |
 
+### 🚀 Trabalho 2 — Sistemas Multithreading (Website Interativo)
+Site interativo desenvolvido para o **Trabalho 2 de Sistemas Operacionais II**, seguindo os critérios **C.L.A.R.O.** (Corretude, Legibilidade, Acessibilidade, Rapidez e Objetividade), com simuladores visuais de concorrência/paralelismo, modelos N:1 / 1:1 / M:N, Mutex, calculadora da Lei de Amdahl e quiz.
+
+[![Acessar Trabalho 2 - Sistemas Multithreading](https://img.shields.io/badge/🌐_ACESSAR_TRABALHO_2:_SISTEMAS_MULTITHREADING-2563EB?style=for-the-badge)](https://danielc-silva.github.io/Portifolio_SO2/Parte_2/Trabalho2/)
+
 ### 🕹️ Mini-Jogos Interativos (Parte 2)
 Disponíveis em [`Parte_2/index.html`](Parte_2/index.html) e online no [GitHub Pages](https://danielc-silva.github.io/Portifolio_SO2/Parte_2/):
 
@@ -66,6 +71,10 @@ Portifolio_SO2/
     │       ├── socketRush.js
     │       ├── sorSodClassifier.js
     │       └── rtosDefense.js
+    ├── Trabalho2/
+    │   ├── index.html
+    │   ├── css/style.css
+    │   └── js/app.js
     ├── Aula_6/Sistemas Multithreading.pdf
     ├── Aula_7/Cliente-Servidor e Programação em Sockets.pdf
     ├── Aula_8/SOs de Rede e Distribuídos.pdf
